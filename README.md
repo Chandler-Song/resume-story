@@ -34,37 +34,37 @@
 
 深邃宇宙背景搭配金色字体，用时间轴串联你的职业旅程，适合技术岗位展示深度。
 
-![story 模板效果](docs/images/screenshot_story.png)
+![story 模板效果](https://raw.githubusercontent.com/Chandler-Song/resume-story/main/docs/images/screenshot_story.png)
 
 ### dashboard — 数据仪表盘
 
 以图表和指标卡片呈现职业数据，专业且信息密度高，适合业务/职能岗位。
 
-![dashboard 模板效果](docs/images/screenshot_dashboard.png)
+![dashboard 模板效果](https://raw.githubusercontent.com/Chandler-Song/resume-story/main/docs/images/screenshot_dashboard.png)
 
 ### immersive3d — 3D 虚拟工作室
 
 基于 Three.js 的赛博朋克风格，粒子特效与玻璃拟态卡片打造沉浸式体验，适合创意/技术岗位。
 
-![immersive3d 模板效果](docs/images/screenshot_immersive3d.png)
+![immersive3d 模板效果](https://raw.githubusercontent.com/Chandler-Song/resume-story/main/docs/images/screenshot_immersive3d.png)
 
 ### minimal — 极简作品集
 
 Apple/MUJI 风格的明亮留白设计，排版克制优雅，适合设计师和通用场景。
 
-![minimal 模板效果](docs/images/screenshot_minimal.png)
+![minimal 模板效果](https://raw.githubusercontent.com/Chandler-Song/resume-story/main/docs/images/screenshot_minimal.png)
 
 ### bento — Bento Grid 卡片
 
 现代化的暗色 Bento 网格布局，用不同尺寸的卡片承载信息，适合产品和全栈工程师。
 
-![bento 模板效果](docs/images/screenshot_bento.png)
+![bento 模板效果](https://raw.githubusercontent.com/Chandler-Song/resume-story/main/docs/images/screenshot_bento.png)
 
 ### retro — 复古终端
 
 CRT 显示器质感，磷光绿字体配合扫描线动画，极客和运维同学的最爱。
 
-![retro 模板效果](docs/images/screenshot_retro.png)
+![retro 模板效果](https://raw.githubusercontent.com/Chandler-Song/resume-story/main/docs/images/screenshot_retro.png)
 
 ---
 
@@ -81,7 +81,7 @@ pip install resume-story
 如果你希望参与开发或查看最新代码：
 
 ```bash
-git clone https://github.com/your-username/resume-story.git
+git clone https://github.com/Chandler-Song/resume-story.git
 cd resume-story
 pip install -e ".[dev]"
 ```
@@ -92,7 +92,7 @@ pip install -e ".[dev]"
 resume-story version
 ```
 
-如果看到类似 `Resume Story v0.1.0` 的输出，说明安装成功了。
+如果看到类似 `Resume Story v0.1.1` 的输出，说明安装成功了。
 
 ### 第二步：初始化简历模板
 
@@ -276,7 +276,7 @@ resume-story story my_resume.yaml --api-key "sk-xxx" --api-url "https://your-api
 
 ```bash
 # 克隆仓库
-git clone https://github.com/your-username/resume-story.git
+git clone https://github.com/Chandler-Song/resume-story.git
 cd resume-story
 
 # 安装开发依赖
