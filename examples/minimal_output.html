@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>张明远 — 高级全栈工程师</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ink: { DEFAULT: '#1a1a1a', light: '#555555', muted: '#888888', faint: '#bbbbbb' },
+            paper: { DEFAULT: '#fafaf9', warm: '#f5f5f0', line: '#e8e8e4' },
+            accent: { DEFAULT: '#2563eb', soft: '#dbeafe' },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; -webkit-font-smoothing: antialiased; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Thin horizontal rule */
+    .divider { border: none; border-top: 1px solid #e8e8e4; margin: 0; }
+
+    /* Print */
+    @media print {
+      .reveal { opacity: 1 !important; transform: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink font-sans">
+
+  
+  <header class="max-w-2xl mx-auto px-6 pt-24 pb-16 md:pt-32 md:pb-20 reveal">
+    <p class="text-ink-muted text-sm tracking-wide uppercase mb-4">高级全栈工程师</p>
+    <h1 class="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.1]">
+      张明远
+    </h1>
+    
+    <p class="mt-6 text-lg text-ink-light leading-relaxed max-w-xl">拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务...</p>
+    
+    <hr class="divider mt-12">
+  </header>
+
+  <main class="max-w-2xl mx-auto px-6">
+
+    
+    
+    <section class="pb-16 reveal">
+      <p class="text-ink-light text-base md:text-lg leading-[1.8]">张明远，高级全栈工程师。拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务问题，带领团队交付多个核心系统。</p>
+    </section>
+    
+
+    
+    
+    <section class="pb-16">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-10 reveal">经历</h2>
+      <div class="space-y-12">
+        
+        <article class="reveal">
+          <div class="flex items-baseline gap-4 mb-3">
+            
+            <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">2021.03 - 至今</time>
+            
+            <h3 class="text-lg font-medium text-ink">高级后端工程师的岁月</h3>
+          </div>
+
+          
+          <div class="flex gap-4">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted leading-relaxed">在字节跳动，张明远担任高级后端工程师。</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-light leading-[1.8] whitespace-pre-line">主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted italic font-serif">“我在这段旅程中找到了自己的方向。”</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-xs text-ink-faint leading-relaxed">在这个过程中，张明远熟练掌握了Go, Kubernetes, gRPC, Redis, Kafka等技术。</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-accent font-serif italic">"每一段经历都是成长的基石。"</p>
+          </div>
+          
+
+          
+          <hr class="divider mt-10 ml-32">
+          
+        </article>
+        
+        <article class="reveal">
+          <div class="flex items-baseline gap-4 mb-3">
+            
+            <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">2018.06 - 2021.02</time>
+            
+            <h3 class="text-lg font-medium text-ink">全栈开发工程师的岁月</h3>
+          </div>
+
+          
+          <div class="flex gap-4">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted leading-relaxed">在阿里巴巴，张明远担任全栈开发工程师。</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-light leading-[1.8] whitespace-pre-line">参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted italic font-serif">“我在这段旅程中找到了自己的方向。”</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-xs text-ink-faint leading-relaxed">在这个过程中，张明远熟练掌握了Java, React, MySQL, Redis, RocketMQ等技术。</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-accent font-serif italic">"每一段经历都是成长的基石。"</p>
+          </div>
+          
+
+          
+          <hr class="divider mt-10 ml-32">
+          
+        </article>
+        
+        <article class="reveal">
+          <div class="flex items-baseline gap-4 mb-3">
+            
+            <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">2016.07 - 2018.05</time>
+            
+            <h3 class="text-lg font-medium text-ink">初级开发工程师的岁月</h3>
+          </div>
+
+          
+          <div class="flex gap-4">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted leading-relaxed">在创业公司（智慧物流），张明远担任初级开发工程师。</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-light leading-[1.8] whitespace-pre-line">作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted italic font-serif">“我在这段旅程中找到了自己的方向。”</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-xs text-ink-faint leading-relaxed">在这个过程中，张明远熟练掌握了Python, Django, PostgreSQL, Celery, 高德地图API等技术。</p>
+          </div>
+          
+
+          
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-accent font-serif italic">"每一段经历都是成长的基石。"</p>
+          </div>
+          
+
+          
+        </article>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-6">技能</h2>
+      
+      <p class="text-sm text-ink-light leading-[1.8] mb-4">在职业旅程中，张明远掌握了众多技能：Python、Go、TypeScript、Kubernetes、Docker、AWS、PostgreSQL、Redis、gRPC、React。这些技能构成了他/她的核心竞争力。</p>
+      
+      <div class="flex flex-wrap gap-2">
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Python</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Go</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">TypeScript</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Kubernetes</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Docker</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">AWS</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">PostgreSQL</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Redis</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">gRPC</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">React</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Vue.js</span>
+        
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">Terraform</span>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-6">教育</h2>
+      
+      <p class="text-sm text-ink-light leading-[1.8] mb-6">在浙江大学，张明远学习了计算机科学与技术 硕士，为未来的职业发展奠定了坚实基础。</p>
+      
+      <div class="space-y-5">
+        
+        <div class="flex items-baseline gap-4">
+          <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">2014.09 - 2016.06</time>
+          <div>
+            <p class="text-sm font-medium text-ink">浙江大学</p>
+            <p class="text-sm text-ink-muted">计算机科学与技术 硕士</p>
+            
+            <p class="text-xs text-ink-faint mt-1">研究方向：分布式计算，发表SCI论文2篇</p>
+            
+          </div>
+        </div>
+        
+        <div class="flex items-baseline gap-4">
+          <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">2010.09 - 2014.06</time>
+          <div>
+            <p class="text-sm font-medium text-ink">华中科技大学</p>
+            <p class="text-sm text-ink-muted">软件工程 学士</p>
+            
+            <p class="text-xs text-ink-faint mt-1">GPA 3.8/4.0，校级优秀毕业生</p>
+            
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-6">项目</h2>
+      
+      <p class="text-sm text-ink-light leading-[1.8] mb-6">在这些项目中，张明远参与了CloudFlow、DataLens、SmartRouter等重要项目，每一个都书写着技术探索的传奇。</p>
+      
+      <div class="space-y-6">
+        
+        <div class="reveal">
+          <div class="flex items-baseline gap-3">
+            <h3 class="text-sm font-medium text-ink">CloudFlow</h3>
+            
+            <a href="https://github.com/example/cloudflow" target="_blank" rel="noopener" class="text-xs text-accent hover:underline">↗</a>
+            
+          </div>
+          
+          <p class="text-sm text-ink-light leading-relaxed mt-1">开源的云原生工作流引擎，支持DAG调度和动态扩缩容</p>
+          
+          
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">Go</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">Kubernetes Operator</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">Argo Workflows</span>
+            
+          </div>
+          
+        </div>
+        
+        <div class="reveal">
+          <div class="flex items-baseline gap-3">
+            <h3 class="text-sm font-medium text-ink">DataLens</h3>
+            
+            <a href="https://github.com/example/datalens" target="_blank" rel="noopener" class="text-xs text-accent hover:underline">↗</a>
+            
+          </div>
+          
+          <p class="text-sm text-ink-light leading-relaxed mt-1">实时数据可视化平台，支持多种数据源接入和自定义仪表盘</p>
+          
+          
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">TypeScript</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">React</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">D3.js</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">ClickHouse</span>
+            
+          </div>
+          
+        </div>
+        
+        <div class="reveal">
+          <div class="flex items-baseline gap-3">
+            <h3 class="text-sm font-medium text-ink">SmartRouter</h3>
+            
+          </div>
+          
+          <p class="text-sm text-ink-light leading-relaxed mt-1">基于机器学习的智能路由优化系统</p>
+          
+          
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">Python</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">scikit-learn</span>
+            
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">FastAPI</span>
+            
+          </div>
+          
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+        
+        <div>
+          <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-4">语言</h2>
+          <ul class="space-y-1">
+            
+            <li class="text-sm text-ink-light">中文（母语）</li>
+            
+            <li class="text-sm text-ink-light">英文（流利，CET-6 580）</li>
+            
+          </ul>
+        </div>
+        
+        
+        <div>
+          <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-4">证书</h2>
+          <ul class="space-y-1">
+            
+            <li class="text-sm text-ink-light">AWS Solutions Architect Professional</li>
+            
+            <li class="text-sm text-ink-light">CKA (Certified Kubernetes Administrator)</li>
+            
+            <li class="text-sm text-ink-light">系统架构设计师（软考高级）</li>
+            
+          </ul>
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="pb-20 reveal">
+      <hr class="divider mb-10">
+      
+      <p class="text-sm text-ink-light leading-[1.8] mb-6">张明远的故事还在继续，未来充满无限可能。</p>
+      
+      
+      <blockquote class="border-l-2 border-accent pl-5">
+        <p class="text-base font-serif italic text-ink">"每一段经历都是通往未来的阶梯。"</p>
+      </blockquote>
+      
+    </section>
+    
+
+  </main>
+
+  <footer class="max-w-2xl mx-auto px-6 pb-12">
+    <hr class="divider mb-6">
+    <p class="text-xs text-ink-faint text-center">Generated by Resume Story</p>
+  </footer>
+
+  <script>
+    (function () {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+</body>
+</html>

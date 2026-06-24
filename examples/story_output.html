@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张明远 - 高级全栈工程师</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif-sc': ['"Noto Serif SC"', 'serif'],
+                        'playfair': ['"Playfair Display"', 'serif'],
+                        'cormorant': ['"Cormorant Garamond"', 'serif'],
+                    },
+                    colors: {
+                        'story-dark': '#0a0a0f',
+                        'story-card': '#12121a',
+                        'story-border': '#1e1e2e',
+                        'story-gold': '#d4a853',
+                        'story-gold-light': '#f0d78c',
+                        'story-blue': '#4a7fb5',
+                        'story-blue-light': '#7eb8e0',
+                        'story-purple': '#8b5cf6',
+                        'story-text': '#e2e2e8',
+                        'story-muted': '#8888a0',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'fade-in-left': 'fadeInLeft 0.8s ease-out forwards',
+                        'fade-in-right': 'fadeInRight 0.8s ease-out forwards',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(40px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeInLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(-40px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        fadeInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(40px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(212, 168, 83, 0.1)' },
+                            '50%': { boxShadow: '0 0 40px rgba(212, 168, 83, 0.3)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% center' },
+                            '100%': { backgroundPosition: '200% center' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #2a2a3e #0a0a0f;
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: #2a2a3e;
+            border-radius: 3px;
+        }
+
+        body {
+            background: #0a0a0f;
+            font-family: 'Noto Serif SC', serif;
+            color: #e2e2e8;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background particles */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(75, 0, 130, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(212, 168, 83, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(74, 127, 181, 0.04) 0%, transparent 50%);
+        }
+
+        /* Hero section styles */
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, #f0d78c 0%, #d4a853 50%, #f0d78c 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s ease-in-out infinite;
+        }
+
+        .hero-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 0.3em;
+        }
+
+        /* Timeline line */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(
+                to bottom,
+                transparent 0%,
+                #2a2a3e 5%,
+                #3a3a5e 50%,
+                #2a2a3e 95%,
+                transparent 100%
+            );
+            transform: translateX(-50%);
+        }
+
+        @media (max-width: 768px) {
+            .timeline-line {
+                left: 24px;
+            }
+        }
+
+        /* Timeline node */
+        .timeline-node {
+            position: absolute;
+            left: 50%;
+            top: 2rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #1e1e2e;
+            border: 2px solid #3a3a5e;
+            transform: translateX(-50%);
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        .timeline-node.active {
+            background: #d4a853;
+            border-color: #f0d78c;
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.5);
+        }
+
+        .timeline-node.turning-point {
+            width: 22px;
+            height: 22px;
+            background: #d4a853;
+            border-color: #f0d78c;
+            box-shadow: 0 0 30px rgba(212, 168, 83, 0.6), 0 0 60px rgba(212, 168, 83, 0.2);
+        }
+
+        .timeline-node.flashback {
+            background: #4a7fb5;
+            border-color: #7eb8e0;
+            box-shadow: 0 0 20px rgba(74, 127, 181, 0.5);
+        }
+
+        .timeline-node.flash-forward {
+            background: #8b5cf6;
+            border-color: #a78bfa;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .timeline-node {
+                left: 24px;
+            }
+        }
+
+        /* Card styles */
+        .story-card {
+            background: linear-gradient(135deg, #12121a 0%, #161622 100%);
+            border: 1px solid #1e1e2e;
+            border-radius: 16px;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 168, 83, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .story-card:hover::before {
+            opacity: 1;
+        }
+
+        .story-card:hover {
+            border-color: #2a2a4e;
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 40px rgba(212, 168, 83, 0.05);
+        }
+
+        .story-card.turning-point-card {
+            border-color: rgba(212, 168, 83, 0.3);
+            background: linear-gradient(135deg, #12121a 0%, #1a1610 100%);
+        }
+
+        .story-card.turning-point-card:hover {
+            border-color: rgba(212, 168, 83, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 60px rgba(212, 168, 83, 0.1);
+        }
+
+        .story-card.flashback-card {
+            border-color: rgba(74, 127, 181, 0.3);
+            background: linear-gradient(135deg, #12121a 0%, #101620 100%);
+        }
+
+        .story-card.flashback-card:hover {
+            border-color: rgba(74, 127, 181, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 60px rgba(74, 127, 181, 0.1);
+        }
+
+        .story-card.flash-forward-card {
+            border-color: rgba(139, 92, 246, 0.3);
+            background: linear-gradient(135deg, #12121a 0%, #161020 100%);
+        }
+
+        .story-card.flash-forward-card:hover {
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 60px rgba(139, 92, 246, 0.1);
+        }
+
+        /* Quote styles */
+        .highlight-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            position: relative;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.05) 0%, rgba(212, 168, 83, 0.02) 100%);
+            border-left: 3px solid #d4a853;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .highlight-quote::before {
+            content: '\201C';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            font-size: 4rem;
+            color: rgba(212, 168, 83, 0.2);
+            font-family: 'Playfair Display', serif;
+            line-height: 1;
+        }
+
+        .inner-voice {
+            font-style: italic;
+            color: #a0a0c0;
+            border-left: 2px solid #3a3a5e;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .inner-voice::before {
+            content: '\2014';
+            position: absolute;
+            left: -0.5rem;
+            top: 0;
+            color: #3a3a5e;
+        }
+
+        /* Section divider */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #2a2a3e, transparent);
+            margin: 4rem 0;
+        }
+
+        /* Reveal animation base */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Tech tags */
+        .tech-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            color: #d4a853;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+        }
+
+        .tech-tag:hover {
+            background: rgba(212, 168, 83, 0.2);
+            border-color: rgba(212, 168, 83, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Chapter marker */
+        .chapter-marker {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8888a0;
+        }
+
+        .chapter-marker.turning-point {
+            color: #d4a853;
+        }
+
+        .chapter-marker.flashback {
+            color: #4a7fb5;
+        }
+
+        .chapter-marker.flash-forward {
+            color: #8b5cf6;
+        }
+
+        /* Year badge */
+        .year-badge {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #d4a853;
+        }
+
+        /* Closing signature */
+        .signature-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-style: italic;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f0d78c 0%, #d4a853 50%, #f0d78c 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s ease-in-out infinite;
+        }
+
+        /* Skills narrative */
+        .skill-word {
+            display: inline-block;
+            transition: all 0.3s ease;
+            color: #d4a853;
+            font-weight: 500;
+        }
+
+        .skill-word:hover {
+            transform: scale(1.1);
+            text-shadow: 0 0 10px rgba(212, 168, 83, 0.5);
+        }
+
+        /* Decorative elements */
+        .ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            color: #3a3a5e;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .ornament::before,
+        .ornament::after {
+            content: '';
+            flex: 1;
+            max-width: 100px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3a3a5e);
+        }
+
+        .ornament::after {
+            background: linear-gradient(90deg, #3a3a5e, transparent);
+        }
+
+        /* Legend card */
+        .legend-card {
+            background: linear-gradient(135deg, #12121a 0%, #0f1520 100%);
+            border: 1px solid #1e2a3e;
+            border-radius: 12px;
+            transition: all 0.4s ease;
+        }
+
+        .legend-card:hover {
+            border-color: #2a4a6e;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Page transition overlay */
+        .page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0f;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #d4a853;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Star particles */
+        .star {
+            position: fixed;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: var(--max-opacity); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-story-dark text-story-text">
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-text">Opening the story...</div>
+    </div>
+
+    <!-- Ambient Background -->
+    <div class="ambient-bg"></div>
+
+    <!-- Star Particles -->
+    <div id="stars"></div>
+
+    <!-- Main Content -->
+    <div class="relative z-10">
+
+        <!-- ==================== HERO SECTION ==================== -->
+        <header class="relative min-h-screen flex flex-col items-center justify-center px-6 text-center overflow-hidden">
+            <!-- Hero decorative circles -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-[600px] h-[600px] rounded-full border border-story-border/30 animate-[spin_60s_linear_infinite]"></div>
+                <div class="absolute w-[400px] h-[400px] rounded-full border border-story-gold/10 animate-[spin_40s_linear_infinite_reverse]"></div>
+                <div class="absolute w-[200px] h-[200px] rounded-full border border-story-blue/10 animate-[spin_30s_linear_infinite]"></div>
+            </div>
+
+            <!-- Radial glow behind title -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="w-[500px] h-[500px] rounded-full bg-gradient-radial from-story-gold/5 via-transparent to-transparent blur-3xl"></div>
+            </div>
+
+            <div class="relative z-10 space-y-8">
+                <!-- Theme label -->
+                
+                <div class="reveal" style="transition-delay: 0.2s;">
+                    <span class="inline-block px-4 py-1.5 rounded-full border border-story-gold/30 bg-story-gold/5 text-story-gold text-xs tracking-[0.3em] uppercase font-cormorant">
+                        拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务...
+                    </span>
+                </div>
+                
+
+                <!-- Hero Name -->
+                <h1 class="hero-title text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight reveal" style="transition-delay: 0.4s;">
+                    张明远
+                </h1>
+
+                <!-- Hero Title -->
+                <p class="hero-subtitle text-story-muted text-lg md:text-xl tracking-[0.2em] uppercase reveal" style="transition-delay: 0.6s;">
+                    高级全栈工程师
+                </p>
+
+                <!-- Decorative line -->
+                <div class="flex items-center justify-center gap-4 reveal" style="transition-delay: 0.8s;">
+                    <div class="w-16 h-px bg-gradient-to-r from-transparent to-story-gold/50"></div>
+                    <div class="w-2 h-2 rounded-full bg-story-gold/50 animate-pulse"></div>
+                    <div class="w-16 h-px bg-gradient-to-l from-transparent to-story-gold/50"></div>
+                </div>
+
+                <!-- Scroll indicator -->
+                <div class="absolute bottom-12 left-1/2 -translate-x-1/2 reveal" style="transition-delay: 1.2s;">
+                    <div class="flex flex-col items-center gap-2 text-story-muted/50">
+                        <span class="text-xs tracking-[0.2em] uppercase font-cormorant">Scroll to begin</span>
+                        <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== OPENING SECTION ==================== -->
+        
+        <section class="max-w-3xl mx-auto px-6 py-20">
+            <div class="reveal text-center">
+                <div class="ornament mb-8">
+                    <span class="text-story-gold/60 text-lg">&#10043;</span>
+                </div>
+                <div class="prose prose-invert prose-lg max-w-none">
+                    <p class="text-story-text/80 text-lg md:text-xl leading-relaxed font-serif-sc whitespace-pre-line">
+                        张明远，高级全栈工程师。拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务问题，带领团队交付多个核心系统。
+                    </p>
+                </div>
+                <div class="ornament mt-8">
+                    <span class="text-story-gold/60 text-lg">&#10043;</span>
+                </div>
+            </div>
+        </section>
+        
+
+        <div class="section-divider max-w-md mx-auto"></div>
+
+        <!-- ==================== TIMELINE SECTION ==================== -->
+        <section class="max-w-6xl mx-auto px-6 py-20">
+            <!-- Section Header -->
+            <div class="text-center mb-20 reveal">
+                <h2 class="font-playfair text-3xl md:text-4xl font-bold text-story-gold mb-4">The Journey</h2>
+                <p class="text-story-muted font-cormorant tracking-[0.15em] text-sm uppercase">A timeline of chapters and turning points</p>
+            </div>
+
+            <!-- Timeline Container -->
+            <div class="relative">
+                <!-- Vertical Line -->
+                <div class="timeline-line"></div>
+
+                <!-- Timeline Entries -->
+                
+                
+                
+                
+                
+
+                
+
+                <div class="relative mb-16 md:mb-24 reveal" style="transition-delay: 0.0s;">
+                    <!-- Timeline Node -->
+                    <div class="timeline-node "></div>
+
+                    <!-- Card -->
+                    <div class="md:w-[calc(50%-40px)] md:mr-auto md:pr-4 ml-12 md:ml-0">
+                        <div class="story-card  p-6 md:p-8">
+                            <!-- Chapter Type Marker -->
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="chapter-marker ">
+                                    
+                                        Chapter 1
+                                    
+                                </span>
+                                <span class="year-badge">2021</span>
+                            </div>
+
+                            <!-- Title & Period -->
+                            <h3 class="font-playfair text-xl md:text-2xl font-bold text-white mb-1">
+                                高级后端工程师的岁月
+                            </h3>
+                            
+                            <p class="text-story-muted text-sm font-cormorant tracking-wide mb-4">
+                                2021.03 - 至今
+                            </p>
+                            
+
+                            <!-- Scene -->
+                            
+                            <div class="mb-4 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                                <p class="text-story-blue-light text-sm font-cormorant italic">
+                                    &#127916; 在字节跳动，张明远担任高级后端工程师。
+                                </p>
+                            </div>
+                            
+
+                            <!-- Narrative -->
+                            
+                            <div class="mb-5">
+                                <p class="text-story-text/80 leading-relaxed whitespace-pre-line">
+                                    主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+
+                                </p>
+                            </div>
+                            
+
+                            <!-- Inner Voice -->
+                            
+                            <div class="inner-voice mb-5 py-2">
+                                <p class="text-story-muted/90 text-sm leading-relaxed italic">
+                                    “我在这段旅程中找到了自己的方向。”
+                                </p>
+                            </div>
+                            
+
+                            <!-- Tech Weaved -->
+                            
+                            <div class="mb-5">
+                                <p class="text-story-muted/80 text-sm leading-relaxed italic">在这个过程中，张明远熟练掌握了Go, Kubernetes, gRPC, Redis, Kafka等技术。</p>
+                            </div>
+                            
+
+                            <!-- Highlight Quote -->
+                            
+                            <div class="highlight-quote mt-4">
+                                <p class="text-story-gold-light/90 text-base md:text-lg leading-relaxed">
+                                    每一段经历都是成长的基石。
+                                </p>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                
+                
+                
+                
+
+                
+
+                <div class="relative mb-16 md:mb-24 reveal" style="transition-delay: 0.1s;">
+                    <!-- Timeline Node -->
+                    <div class="timeline-node "></div>
+
+                    <!-- Card -->
+                    <div class="md:w-[calc(50%-40px)] md:ml-auto md:pl-4 ml-12 md:ml-0">
+                        <div class="story-card  p-6 md:p-8">
+                            <!-- Chapter Type Marker -->
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="chapter-marker ">
+                                    
+                                        Chapter 2
+                                    
+                                </span>
+                                <span class="year-badge">2018</span>
+                            </div>
+
+                            <!-- Title & Period -->
+                            <h3 class="font-playfair text-xl md:text-2xl font-bold text-white mb-1">
+                                全栈开发工程师的岁月
+                            </h3>
+                            
+                            <p class="text-story-muted text-sm font-cormorant tracking-wide mb-4">
+                                2018.06 - 2021.02
+                            </p>
+                            
+
+                            <!-- Scene -->
+                            
+                            <div class="mb-4 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                                <p class="text-story-blue-light text-sm font-cormorant italic">
+                                    &#127916; 在阿里巴巴，张明远担任全栈开发工程师。
+                                </p>
+                            </div>
+                            
+
+                            <!-- Narrative -->
+                            
+                            <div class="mb-5">
+                                <p class="text-story-text/80 leading-relaxed whitespace-pre-line">
+                                    参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+
+                                </p>
+                            </div>
+                            
+
+                            <!-- Inner Voice -->
+                            
+                            <div class="inner-voice mb-5 py-2">
+                                <p class="text-story-muted/90 text-sm leading-relaxed italic">
+                                    “我在这段旅程中找到了自己的方向。”
+                                </p>
+                            </div>
+                            
+
+                            <!-- Tech Weaved -->
+                            
+                            <div class="mb-5">
+                                <p class="text-story-muted/80 text-sm leading-relaxed italic">在这个过程中，张明远熟练掌握了Java, React, MySQL, Redis, RocketMQ等技术。</p>
+                            </div>
+                            
+
+                            <!-- Highlight Quote -->
+                            
+                            <div class="highlight-quote mt-4">
+                                <p class="text-story-gold-light/90 text-base md:text-lg leading-relaxed">
+                                    每一段经历都是成长的基石。
+                                </p>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+                
+                
+                
+                
+
+                
+                    
+                    
+                    
+                
+
+                <div class="relative mb-16 md:mb-24 reveal" style="transition-delay: 0.2s;">
+                    <!-- Timeline Node -->
+                    <div class="timeline-node turning-point"></div>
+
+                    <!-- Card -->
+                    <div class="md:w-[calc(50%-40px)] md:mr-auto md:pr-4 ml-12 md:ml-0">
+                        <div class="story-card turning-point-card p-6 md:p-8">
+                            <!-- Chapter Type Marker -->
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="chapter-marker turning-point">
+                                    
+                                        &#9733; Turning Point
+                                    
+                                </span>
+                                <span class="year-badge">2016</span>
+                            </div>
+
+                            <!-- Title & Period -->
+                            <h3 class="font-playfair text-xl md:text-2xl font-bold text-white mb-1">
+                                初级开发工程师的岁月
+                            </h3>
+                            
+                            <p class="text-story-muted text-sm font-cormorant tracking-wide mb-4">
+                                2016.07 - 2018.05
+                            </p>
+                            
+
+                            <!-- Scene -->
+                            
+                            <div class="mb-4 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                                <p class="text-story-blue-light text-sm font-cormorant italic">
+                                    &#127916; 在创业公司（智慧物流），张明远担任初级开发工程师。
+                                </p>
+                            </div>
+                            
+
+                            <!-- Narrative -->
+                            
+                            <div class="mb-5">
+                                <p class="text-story-text/80 leading-relaxed whitespace-pre-line">
+                                    作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+
+                                </p>
+                            </div>
+                            
+
+                            <!-- Inner Voice -->
+                            
+                            <div class="inner-voice mb-5 py-2">
+                                <p class="text-story-muted/90 text-sm leading-relaxed italic">
+                                    “我在这段旅程中找到了自己的方向。”
+                                </p>
+                            </div>
+                            
+
+                            <!-- Tech Weaved -->
+                            
+                            <div class="mb-5">
+                                <p class="text-story-muted/80 text-sm leading-relaxed italic">在这个过程中，张明远熟练掌握了Python, Django, PostgreSQL, Celery, 高德地图API等技术。</p>
+                            </div>
+                            
+
+                            <!-- Highlight Quote -->
+                            
+                            <div class="highlight-quote mt-4">
+                                <p class="text-story-gold-light/90 text-base md:text-lg leading-relaxed">
+                                    每一段经历都是成长的基石。
+                                </p>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <div class="section-divider max-w-md mx-auto"></div>
+
+        <!-- ==================== SKILLS AS STORY ==================== -->
+        
+        <section class="max-w-3xl mx-auto px-6 py-20">
+            <div class="reveal">
+                <div class="text-center mb-12">
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-story-gold mb-4">The Arsenal</h2>
+                    <p class="text-story-muted font-cormorant tracking-[0.15em] text-sm uppercase">Skills forged through experience</p>
+                </div>
+                <div class="story-card p-8 md:p-10">
+                    <p class="text-story-text/80 text-lg leading-relaxed font-serif-sc">
+                        在职业旅程中，张明远掌握了众多技能：Python、Go、TypeScript、Kubernetes、Docker、AWS、PostgreSQL、Redis、gRPC、React。这些技能构成了他/她的核心竞争力。
+                    </p>
+                    
+                    <div class="mt-8 pt-6 border-t border-story-border/50">
+                        <div class="flex flex-wrap gap-2">
+                            
+                            <span class="skill-word">Python</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">Go</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">TypeScript</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">Kubernetes</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">Docker</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">AWS</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">PostgreSQL</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">Redis</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">gRPC</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">React</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">Vue.js</span>
+                            <span class="text-story-muted/30">&middot;</span>
+                            
+                            <span class="skill-word">Terraform</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+        
+
+        <div class="section-divider max-w-md mx-auto"></div>
+
+        <!-- ==================== EDUCATION ORIGIN ==================== -->
+        
+        <section class="max-w-3xl mx-auto px-6 py-20">
+            <div class="reveal">
+                <div class="text-center mb-12">
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-story-blue-light mb-4">The Origin</h2>
+                    <p class="text-story-muted font-cormorant tracking-[0.15em] text-sm uppercase">Where the journey began</p>
+                </div>
+                <div class="story-card flashback-card p-8 md:p-10">
+                    <p class="text-story-text/80 text-lg leading-relaxed font-serif-sc">
+                        在浙江大学，张明远学习了计算机科学与技术 硕士，为未来的职业发展奠定了坚实基础。
+                    </p>
+                    
+                    <div class="mt-8 pt-6 border-t border-story-border/50 space-y-4">
+                        
+                        <div class="flex items-start gap-4">
+                            <div class="w-2 h-2 rounded-full bg-story-blue mt-2 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-white font-medium">浙江大学</p>
+                                <p class="text-story-muted text-sm">计算机科学与技术 硕士 &middot; 研究方向：分布式计算，发表SCI论文2篇</p>
+                                
+                                <p class="text-story-muted/60 text-xs font-cormorant">2014.09 - 2016.06</p>
+                                
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-4">
+                            <div class="w-2 h-2 rounded-full bg-story-blue mt-2 flex-shrink-0"></div>
+                            <div>
+                                <p class="text-white font-medium">华中科技大学</p>
+                                <p class="text-story-muted text-sm">软件工程 学士 &middot; GPA 3.8/4.0，校级优秀毕业生</p>
+                                
+                                <p class="text-story-muted/60 text-xs font-cormorant">2010.09 - 2014.06</p>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+        
+
+        <div class="section-divider max-w-md mx-auto"></div>
+
+        <!-- ==================== PROJECTS AS LEGEND ==================== -->
+        
+        <section class="max-w-4xl mx-auto px-6 py-20">
+            <div class="reveal">
+                <div class="text-center mb-12">
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-story-purple mb-4">The Legends</h2>
+                    <p class="text-story-muted font-cormorant tracking-[0.15em] text-sm uppercase">Projects that left their mark</p>
+                </div>
+                <div class="story-card p-8 md:p-10 mb-8">
+                    <p class="text-story-text/80 text-lg leading-relaxed font-serif-sc">
+                        在这些项目中，张明远参与了CloudFlow、DataLens、SmartRouter等重要项目，每一个都书写着技术探索的传奇。
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <div class="legend-card p-5 reveal" style="transition-delay: 0.0s;">
+                        <h4 class="font-playfair text-lg font-semibold text-white mb-2">
+                            CloudFlow
+                        </h4>
+                        
+                        <p class="text-story-muted text-sm leading-relaxed mb-2">开源的云原生工作流引擎，支持DAG调度和动态扩缩容</p>
+                        
+                        
+                        <div class="flex flex-wrap gap-1 mt-3">
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">Go</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">Kubernetes Operator</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">Argo Workflows</span>
+                            
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="legend-card p-5 reveal" style="transition-delay: 0.1s;">
+                        <h4 class="font-playfair text-lg font-semibold text-white mb-2">
+                            DataLens
+                        </h4>
+                        
+                        <p class="text-story-muted text-sm leading-relaxed mb-2">实时数据可视化平台，支持多种数据源接入和自定义仪表盘</p>
+                        
+                        
+                        <div class="flex flex-wrap gap-1 mt-3">
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">TypeScript</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">React</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">D3.js</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">ClickHouse</span>
+                            
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="legend-card p-5 reveal" style="transition-delay: 0.2s;">
+                        <h4 class="font-playfair text-lg font-semibold text-white mb-2">
+                            SmartRouter
+                        </h4>
+                        
+                        <p class="text-story-muted text-sm leading-relaxed mb-2">基于机器学习的智能路由优化系统</p>
+                        
+                        
+                        <div class="flex flex-wrap gap-1 mt-3">
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">Python</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">scikit-learn</span>
+                            
+                            <span class="text-xs text-story-purple/80 bg-story-purple/10 px-2 py-0.5 rounded-full">FastAPI</span>
+                            
+                        </div>
+                        
+                    </div>
+                    
+                </div>
+                
+            </div>
+        </section>
+        
+
+        <div class="section-divider max-w-md mx-auto"></div>
+
+        <!-- ==================== CLOSING SECTION ==================== -->
+        <section class="max-w-3xl mx-auto px-6 py-20">
+            <div class="reveal">
+                <div class="text-center mb-12">
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-story-gold mb-4">Epilogue</h2>
+                    <p class="text-story-muted font-cormorant tracking-[0.15em] text-sm uppercase">The story continues...</p>
+                </div>
+
+                
+                <div class="story-card p-8 md:p-10 mb-12 text-center">
+                    <p class="text-story-text/80 text-lg leading-relaxed font-serif-sc">
+                        张明远的故事还在继续，未来充满无限可能。
+                    </p>
+                </div>
+                
+
+                
+                <div class="text-center py-12 reveal">
+                    <div class="ornament mb-8">
+                        <span class="text-story-gold/60">&#10043;</span>
+                    </div>
+                    <blockquote class="signature-quote max-w-2xl mx-auto">
+                        "每一段经历都是通往未来的阶梯。"
+                    </blockquote>
+                    <div class="ornament mt-8">
+                        <span class="text-story-gold/60">&#10043;</span>
+                    </div>
+                    <p class="mt-6 text-story-muted font-cormorant tracking-[0.2em] text-sm uppercase">
+                        &mdash; 张明远
+                    </p>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="text-center py-12 border-t border-story-border/30">
+            <p class="text-story-muted/40 text-xs font-cormorant tracking-[0.2em] uppercase">
+                Crafted with care &middot; Resume Story &middot; 张明远
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // Page loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('pageLoader').classList.add('hidden');
+            }, 800);
+        });
+
+        // Generate star particles
+        (function createStars() {
+            const container = document.getElementById('stars');
+            const count = 50;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (3 + Math.random() * 5) + 's');
+                star.style.setProperty('--delay', Math.random() * 5 + 's');
+                star.style.setProperty('--max-opacity', (0.2 + Math.random() * 0.5).toString());
+                star.style.width = (1 + Math.random() * 2) + 'px';
+                star.style.height = star.style.width;
+                container.appendChild(star);
+            }
+        })();
+
+        // Intersection Observer for scroll reveal animations
+        (function initScrollReveal() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px 0px -80px 0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Activate timeline nodes
+                        const node = entry.target.querySelector('.timeline-node');
+                        if (node) {
+                            setTimeout(() => node.classList.add('active'), 300);
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all reveal elements
+            document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+                observer.observe(el);
+            });
+        })();
+
+        // Parallax effect on hero section
+        (function initParallax() {
+            const hero = document.querySelector('header');
+            if (!hero) return;
+
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const rate = scrolled * 0.3;
+                if (scrolled < window.innerHeight) {
+                    hero.style.transform = `translateY(${rate}px)`;
+                    hero.style.opacity = 1 - (scrolled / window.innerHeight) * 0.5;
+                }
+            }, { passive: true });
+        })();
+
+        // Smooth scroll for any anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

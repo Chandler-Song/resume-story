@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ story.hero_name }} // Resume Story</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --phosphor: #00ff41;
+  --phosphor-dim: #00cc33;
+  --amber: #ffb000;
+  --amber-dim: #cc8c00;
+  --bg: #0a0a0a;
+  --bg-screen: #0d1117;
+  --scanline-alpha: 0.04;
+  --glow-spread: 4px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--phosphor) var(--bg);
+}
+::-webkit-scrollbar { width: 10px; background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--phosphor-dim);
+  border: 2px solid var(--bg);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--phosphor); }
+
+body {
+  background: var(--bg);
+  color: var(--phosphor);
+  font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* --- CRT Screen Curvature --- */
+.crt-screen {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 3rem;
+  min-height: 100vh;
+  background: var(--bg-screen);
+  border-left: 3px solid #1a2a1a;
+  border-right: 3px solid #1a2a1a;
+  box-shadow:
+    inset 0 0 80px rgba(0, 255, 65, 0.03),
+    inset 0 0 20px rgba(0, 255, 65, 0.02),
+    0 0 30px rgba(0, 255, 65, 0.04);
+}
+@media (min-width: 1024px) {
+  .crt-screen {
+    border-radius: 18px / 8px;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    min-height: calc(100vh - 3rem);
+    border: 2px solid #1a2a1a;
+  }
+}
+
+/* --- Scanline Overlay --- */
+.crt-screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, var(--scanline-alpha)) 0px,
+    rgba(0, 0, 0, var(--scanline-alpha)) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* --- Subtle Flicker --- */
+.crt-screen::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+  z-index: 9998;
+  animation: flicker 0.15s infinite alternate;
+  opacity: 0;
+}
+@keyframes flicker {
+  0%   { opacity: 0; }
+  50%  { opacity: 0.008; background: var(--phosphor); }
+  100% { opacity: 0; }
+}
+
+/* --- Text Glow --- */
+.glow {
+  text-shadow:
+    0 0 var(--glow-spread) rgba(0, 255, 65, 0.5),
+    0 0 8px rgba(0, 255, 65, 0.2);
+}
+.glow-amber {
+  color: var(--amber);
+  text-shadow:
+    0 0 var(--glow-spread) rgba(255, 176, 0, 0.5),
+    0 0 8px rgba(255, 176, 0, 0.2);
+}
+
+/* --- Fonts --- */
+.font-heading { font-family: 'VT323', monospace; }
+.font-title  { font-family: 'Press Start 2P', monospace; }
+.font-body   { font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace; }
+.font-cn     { font-family: 'Noto Sans SC', 'IBM Plex Mono', sans-serif; }
+
+/* --- Terminal Prompt --- */
+.prompt {
+  color: var(--phosphor-dim);
+  user-select: none;
+  white-space: pre;
+}
+.prompt::before {
+  content: '$ ';
+  color: var(--amber);
+}
+
+/* --- Blinking Cursor --- */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--phosphor);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* --- Boot Sequence Typewriter --- */
+.boot-line {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--phosphor);
+  width: 0;
+  animation: typing 1.8s steps(40, end) forwards, blink-caret 0.75s step-end infinite;
+}
+.boot-line-2 {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid transparent;
+  width: 0;
+  animation: typing2 1.4s steps(30, end) 2s forwards, blink-caret 0.75s step-end 2s infinite;
+}
+@keyframes typing  { from { width: 0; } to { width: 100%; } }
+@keyframes typing2 { from { width: 0; } to { width: 100%; } }
+@keyframes blink-caret {
+  0%, 100% { border-color: var(--phosphor); }
+  50%      { border-color: transparent; }
+}
+
+/* Fade-in for sections after boot */
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.6s ease forwards;
+}
+.fade-d1 { animation-delay: 3.6s; }
+.fade-d2 { animation-delay: 4.0s; }
+.fade-d3 { animation-delay: 4.4s; }
+.fade-d4 { animation-delay: 4.8s; }
+.fade-d5 { animation-delay: 5.2s; }
+.fade-d6 { animation-delay: 5.6s; }
+.fade-d7 { animation-delay: 6.0s; }
+.fade-d8 { animation-delay: 6.4s; }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* --- Section Dividers --- */
+.ascii-divider {
+  color: #1a3a1a;
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+}
+
+/* --- Log entry timestamp --- */
+.log-ts {
+  color: var(--phosphor-dim);
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.log-bracket { color: #2a5a2a; }
+
+/* --- File listing style --- */
+.file-perm { color: #4a7a4a; font-size: 0.85em; }
+.file-size { color: var(--phosphor-dim); font-size: 0.85em; }
+.file-name { color: var(--phosphor); }
+.file-exec { color: var(--amber); }
+
+/* --- Process listing --- */
+.proc-header { color: var(--amber); font-size: 0.85em; }
+.proc-cell   { color: var(--phosphor-dim); font-size: 0.82em; }
+
+/* --- Highlight quote block --- */
+.quote-block {
+  border-left: 3px solid var(--amber);
+  padding: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--amber);
+  font-style: italic;
+  background: rgba(255, 176, 0, 0.03);
+}
+
+/* --- Responsive --- */
+@media (max-width: 640px) {
+  .crt-screen { padding: 1rem 1rem 2rem; }
+  body { font-size: 13px; }
+  .font-title { font-size: 0.7rem !important; }
+  .boot-line, .boot-line-2 { white-space: normal; }
+  .overflow-x-auto { font-size: 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="crt-screen font-body glow">
+
+  {# ================= BOOT SEQUENCE ================= #}
+  <header class="mb-8 fade-in" style="animation-delay: 0.2s; opacity: 0;">
+    <div class="text-xs mb-4" style="color: #2a5a2a;">
+BIOS v3.14.159 ... OK
+MEM CHECK: 640K ought to be enough for anybody ... OK
+LOADING RESUME_OS v2.0 ...
+    </div>
+
+    <div class="mb-2">
+      <span class="font-heading text-4xl md:text-5xl glow" style="display: inline-block;">
+        <span class="boot-line" style="display: inline-block;">{{ story.hero_name }}</span>
+      </span>
+    </div>
+
+    <div class="mb-4">
+      <span class="font-heading text-xl md:text-2xl" style="color: var(--amber); display: inline-block;">
+        <span class="boot-line-2" style="display: inline-block;">{{ story.hero_title }}</span>
+      </span>
+    </div>
+
+    <div class="text-xs mt-6 fade-in fade-d1" style="color: #2a5a2a;">
+SESSION ESTABLISHED // {{ story.theme | default('retro-terminal', true) }}
+    </div>
+  </header>
+
+  <div class="ascii-divider fade-in fade-d1" aria-hidden="true">================================================================================================================================</div>
+
+  {# ================= OPENING ================= #}
+  {% if story.opening %}
+  <section class="mt-8 mb-10 fade-in fade-d1">
+    <div class="prompt font-heading text-lg">cat opening.txt</div>
+    <div class="mt-3 pl-2 leading-relaxed">
+      {{ story.opening }}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ================= SUMMARY (whoami) ================= #}
+  {% if resume.summary %}
+  <section class="mt-8 mb-10 fade-in fade-d2">
+    <div class="prompt font-heading text-lg">whoami</div>
+    <div class="mt-3 pl-2 leading-relaxed" style="color: var(--phosphor-dim);">
+      {{ resume.summary }}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="ascii-divider fade-in fade-d2" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  {# ================= EXPERIENCE (timeline log entries) ================= #}
+  {% if story.timeline %}
+  <section class="mt-8 mb-10 fade-in fade-d3">
+    <div class="prompt font-heading text-lg">cat timeline.log | sort --reverse</div>
+    <div class="mt-4 space-y-8">
+      {% for entry in story.timeline %}
+      <div class="pl-2">
+        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+          <span class="log-bracket">[</span><span class="log-ts">{{ entry.period }}</span><span class="log-bracket">]</span>
+          <span class="font-heading text-xl glow">{{ entry.title }}</span>
+          {% if entry.type == 'turning_point' %}
+          <span class="text-xs px-2 py-0.5 font-heading" style="color: var(--amber); border: 1px solid var(--amber-dim); background: rgba(255,176,0,0.06);">* TURNING POINT</span>
+          {% elif entry.type == 'flashback' %}
+          <span class="text-xs px-2 py-0.5 font-heading" style="color: #66aaff; border: 1px solid #4488cc; background: rgba(100,170,255,0.06);">FLASHBACK</span>
+          {% elif entry.type == 'flash_forward' %}
+          <span class="text-xs px-2 py-0.5 font-heading" style="color: #ff66aa; border: 1px solid #cc4488; background: rgba(255,100,170,0.06);">FLASH FORWARD</span>
+          {% endif %}
+        </div>
+
+        {% if entry.year %}
+        <div class="text-xs mb-2" style="color: #2a5a2a;">// year: {{ entry.year }}</div>
+        {% endif %}
+
+        {% if entry.scene %}
+        <div class="text-sm mb-2" style="color: var(--phosphor-dim); opacity: 0.7;">{{ entry.scene }}</div>
+        {% endif %}
+
+        {% if entry.narrative %}
+        <div class="leading-relaxed mb-2">
+          {{ entry.narrative }}
+        </div>
+        {% endif %}
+
+        {% if entry.inner_voice %}
+        <div class="quote-block">
+          <span class="text-xs font-heading" style="color: var(--amber-dim);">// inner_voice:</span><br>
+          {{ entry.inner_voice }}
+        </div>
+        {% endif %}
+
+        {% if entry.tech_weaved %}
+        <div class="text-sm mt-2" style="color: #4a7a4a;">
+          <span style="color: var(--phosphor-dim);">tech_weaved&gt;</span> {{ entry.tech_weaved }}
+        </div>
+        {% endif %}
+
+        {% if entry.highlight_quote %}
+        <div class="quote-block mt-3 glow-amber font-heading text-lg">
+          "{{ entry.highlight_quote }}"
+        </div>
+        {% endif %}
+      </div>
+
+      {% if not loop.last %}
+      <div style="color: #1a3a1a; font-size: 11px; padding-left: 2px;">--- log entry separator ---</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% elif resume.experience %}
+  <section class="mt-8 mb-10 fade-in fade-d3">
+    <div class="prompt font-heading text-lg">cat experience.log</div>
+    <div class="mt-4 space-y-6">
+      {% for exp in resume.experience %}
+      <div class="pl-2">
+        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+          <span class="log-bracket">[</span><span class="log-ts">{{ exp.period }}</span><span class="log-bracket">]</span>
+          <span class="font-heading text-xl glow">{{ exp.role }} @ {{ exp.company }}</span>
+        </div>
+        {% if exp.highlights %}
+        <div class="leading-relaxed mt-2 whitespace-pre-line">{{ exp.highlights }}</div>
+        {% endif %}
+        {% if exp.tech_stack %}
+        <div class="mt-2 text-sm" style="color: #4a7a4a;">
+          <span style="color: var(--phosphor-dim);">stack&gt;</span>
+          {% for t in exp.tech_stack.split(',') %}
+          <span class="inline-block mr-2">{{ t | trim }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% if not loop.last %}
+      <div style="color: #1a3a1a; font-size: 11px; padding-left: 2px;">---</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="ascii-divider fade-in fade-d4" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  {# ================= SKILLS (ls -la) ================= #}
+  {% if resume.skills %}
+  <section class="mt-8 mb-10 fade-in fade-d4">
+    <div class="prompt font-heading text-lg">ls -la skills/</div>
+
+    {% if story.skills_as_story %}
+    <div class="mt-3 pl-2 mb-4 leading-relaxed" style="color: var(--phosphor-dim);">
+      {{ story.skills_as_story }}
+    </div>
+    {% endif %}
+
+    <div class="mt-2 pl-2 font-body text-sm">
+      <div style="color: var(--phosphor-dim);">total {{ resume.skills | length }}</div>
+      {% for skill in resume.skills %}
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">{{ (skill | length) }}B</span>
+        <span>{% if loop.index0 is divisibleby 3 %}<span class="file-exec">{{ skill }}</span>{% else %}<span class="file-name">{{ skill }}</span>{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="ascii-divider fade-in fade-d5" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  {# ================= EDUCATION (uname -a) ================= #}
+  {% if resume.education %}
+  <section class="mt-8 mb-10 fade-in fade-d5">
+    <div class="prompt font-heading text-lg">uname -a</div>
+
+    {% if story.education_origin %}
+    <div class="mt-3 pl-2 mb-4 leading-relaxed" style="color: var(--phosphor-dim);">
+      {{ story.education_origin }}
+    </div>
+    {% endif %}
+
+    <div class="mt-2 pl-2 space-y-4">
+      {% for edu in resume.education %}
+      <div>
+        <div class="text-sm" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">SYSTEM:</span> {{ edu.institution }}
+        </div>
+        <div class="text-sm">
+          <span style="color: #2a5a2a;">KERNEL:</span> {{ edu.degree }}
+        </div>
+        <div class="text-sm" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">UPTIME:</span> {{ edu.period }}
+        </div>
+        {% if edu.highlights %}
+        <div class="text-sm mt-1 pl-4" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">NOTES:</span> {{ edu.highlights }}
+        </div>
+        {% endif %}
+      </div>
+      {% if not loop.last %}
+      <div style="color: #1a3a1a; font-size: 11px;">---</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="ascii-divider fade-in fade-d6" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  {# ================= PROJECTS (ps aux) ================= #}
+  {% if resume.projects %}
+  <section class="mt-8 mb-10 fade-in fade-d6">
+    <div class="prompt font-heading text-lg">ps aux | grep projects</div>
+
+    {% if story.projects_as_legend %}
+    <div class="mt-3 pl-2 mb-4 leading-relaxed" style="color: var(--phosphor-dim);">
+      {{ story.projects_as_legend }}
+    </div>
+    {% endif %}
+
+    <div class="mt-2 overflow-x-auto">
+      <table class="w-full text-sm" style="min-width: 600px;">
+        <thead>
+          <tr class="proc-header">
+            <th class="text-left pr-3 pb-2">USER</th>
+            <th class="text-left pr-3 pb-2">PID</th>
+            <th class="text-left pr-3 pb-2">COMMAND</th>
+            <th class="text-left pr-3 pb-2">ROLE</th>
+            <th class="text-left pr-3 pb-2">STACK</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for proj in resume.projects %}
+          <tr class="align-top">
+            <td class="pr-3 py-1 proc-cell">{{ story.hero_name | lower | replace(' ', '_') | truncate(12, True, '..') }}</td>
+            <td class="pr-3 py-1 proc-cell">{{ 1000 + loop.index0 }}</td>
+            <td class="pr-3 py-1">
+              <span class="file-name">{{ proj.name }}</span>
+              {% if proj.url %}
+              <br><a href="{{ proj.url }}" class="text-xs underline" style="color: var(--amber-dim);" target="_blank" rel="noopener">{{ proj.url }}</a>
+              {% endif %}
+            </td>
+            <td class="pr-3 py-1 proc-cell" style="max-width: 180px;">
+              {{ proj.role }}
+              {% if proj.description %}
+              <br><span style="color: #2a5a2a;">{{ proj.description | truncate(80) }}</span>
+              {% endif %}
+            </td>
+            <td class="pr-3 py-1 proc-cell">
+              {% if proj.tech_stack %}
+              {% for t in proj.tech_stack.split(',') %}<span class="inline-block mr-1">{{ t | trim }}</span>{% endfor %}
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ================= LANGUAGES & CERTS ================= #}
+  {% if resume.languages or resume.certifications %}
+  <div class="ascii-divider fade-in fade-d7" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  <section class="mt-8 mb-10 fade-in fade-d7">
+    {% if resume.languages %}
+    <div class="prompt font-heading text-lg">locale --list</div>
+    <div class="mt-2 pl-2 text-sm space-y-1">
+      {% for lang in resume.languages %}
+      <div><span style="color: #2a5a2a;">LOCALE[{{ loop.index0 }}]=</span>{{ lang }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.certifications %}
+    <div class="prompt font-heading text-lg mt-6">cat /etc/certificates.conf</div>
+    <div class="mt-2 pl-2 text-sm space-y-1">
+      {% for cert in resume.certifications %}
+      <div><span style="color: var(--amber-dim);">[SIGNED]</span> {{ cert }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div class="ascii-divider fade-in fade-d8" aria-hidden="true">================================================================================================================================</div>
+
+  {# ================= CLOSING ================= #}
+  {% if story.closing %}
+  <section class="mt-8 mb-6 fade-in fade-d8">
+    <div class="prompt font-heading text-lg">cat farewell.txt</div>
+    <div class="mt-3 pl-2 leading-relaxed">
+      {{ story.closing }}
+    </div>
+  </section>
+  {% endif %}
+
+  {# ================= SIGNATURE QUOTE ================= #}
+  {% if story.signature_quote %}
+  <section class="mt-6 mb-10 fade-in fade-d8">
+    <div class="quote-block glow-amber font-heading text-xl pl-4 py-3">
+      "{{ story.signature_quote }}"
+    </div>
+  </section>
+  {% endif %}
+
+  {# ================= TERMINAL FOOTER ================= #}
+  <footer class="mt-10 pt-6 fade-in fade-d8" style="border-top: 1px solid #1a3a1a;">
+    <div class="text-xs" style="color: #2a5a2a;">
+      <div class="mb-2">
+<span style="color: var(--phosphor-dim);">PROCESS COMPLETE</span> // exit code 0
+      </div>
+      <div class="mb-2">
+Generated by <span style="color: var(--amber-dim);">Resume Story</span> | style=<span style="color: var(--amber);">retro-terminal</span>
+      </div>
+      <div class="prompt font-heading text-base" style="margin-top: 1rem;">
+        <span style="color: var(--phosphor);"></span><span class="cursor"></span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+{# ================= JSON-LD structured data (hidden) ================= #}
+<script type="application/ld+json">
+{{ resume_dict | tojson }}
+</script>
+
+</body>
+</html>

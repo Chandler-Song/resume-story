@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>张明远 — 3D Virtual Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            jetbrains: ['JetBrains Mono', 'monospace'],
+            noto: ['Noto Sans SC', 'sans-serif'],
+          },
+          colors: {
+            neon: {
+              cyan: '#00f0ff',
+              purple: '#b400ff',
+              green: '#00ff9d',
+              pink: '#ff00e5',
+              yellow: '#ffe600',
+            },
+            dark: {
+              900: '#0a0a0f',
+              800: '#0d0d18',
+              700: '#12122a',
+              600: '#1a1a3e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* ── Base ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      font-family: 'Noto Sans SC', 'JetBrains Mono', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Three.js Canvas ───────────────────────────────────── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Glow Utilities ────────────────────────────────────── */
+    .glow-cyan   { text-shadow: 0 0 8px #00f0ff, 0 0 24px #00f0ff55, 0 0 48px #00f0ff22; }
+    .glow-purple { text-shadow: 0 0 8px #b400ff, 0 0 24px #b400ff55, 0 0 48px #b400ff22; }
+    .glow-green  { text-shadow: 0 0 8px #00ff9d, 0 0 24px #00ff9d55, 0 0 48px #00ff9d22; }
+    .glow-pink   { text-shadow: 0 0 8px #ff00e5, 0 0 24px #ff00e555; }
+
+    .box-glow-cyan   { box-shadow: 0 0 12px #00f0ff44, 0 0 36px #00f0ff18, inset 0 0 12px #00f0ff08; }
+    .box-glow-purple { box-shadow: 0 0 12px #b400ff44, 0 0 36px #b400ff18, inset 0 0 12px #b400ff08; }
+    .box-glow-green  { box-shadow: 0 0 12px #00ff9d44, 0 0 36px #00ff9d18, inset 0 0 12px #00ff9d08; }
+
+    /* ── Glass Card ────────────────────────────────────────── */
+    .glass {
+      background: rgba(13, 13, 24, 0.55);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      border: 1px solid rgba(0, 240, 255, 0.12);
+      border-radius: 16px;
+    }
+    .glass:hover {
+      border-color: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.12), 0 0 60px rgba(0, 240, 255, 0.05);
+    }
+
+    /* ── Scanline Overlay ──────────────────────────────────── */
+    .scanlines::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 240, 255, 0.015) 2px,
+        rgba(0, 240, 255, 0.015) 4px
+      );
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* ── Neon Border ───────────────────────────────────────── */
+    .neon-border {
+      position: relative;
+    }
+    .neon-border::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, #00f0ff, #b400ff, #00ff9d, #00f0ff);
+      background-size: 300% 300%;
+      animation: borderShift 6s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    @keyframes borderShift {
+      0%, 100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    /* ── Terminal ──────────────────────────────────────────── */
+    .terminal-bg {
+      background: #0c0c0c;
+      border: 1px solid #1a3a1a;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .terminal-header {
+      background: #111;
+      border-bottom: 1px solid #1a3a1a;
+      border-radius: 12px 12px 0 0;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .terminal-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .terminal-line {
+      color: #00ff9d;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.8;
+    }
+    .cursor-blink::after {
+      content: '█';
+      animation: blink 1s step-end infinite;
+      color: #00ff9d;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* ── Typing Animation ──────────────────────────────────── */
+    .typewriter {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid #00ff9d;
+      animation: typing 2.5s steps(40, end), blinkCaret 0.75s step-end infinite;
+      width: 0;
+    }
+    .typewriter.active { width: 100%; }
+    @keyframes typing {
+      from { width: 0; }
+      to   { width: 100%; }
+    }
+    @keyframes blinkCaret {
+      50% { border-color: transparent; }
+    }
+
+    /* ── Scroll Animations ─────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-60px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-scale.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ── Holographic Card ──────────────────────────────────── */
+    .holo-card {
+      position: relative;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .holo-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.15), 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+    .holo-card .holo-shimmer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        105deg,
+        transparent 40%,
+        rgba(0, 240, 255, 0.06) 45%,
+        rgba(180, 0, 255, 0.06) 50%,
+        transparent 55%
+      );
+      background-size: 200% 200%;
+      animation: shimmer 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmer {
+      0%, 100% { background-position: -100% 0; }
+      50%      { background-position: 200% 0; }
+    }
+
+    /* ── Project Card ──────────────────────────────────────── */
+    .project-card {
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 0 24px rgba(180, 0, 255, 0.25), 0 0 60px rgba(180, 0, 255, 0.08);
+      border-color: rgba(180, 0, 255, 0.5);
+    }
+
+    /* ── Data Chip ─────────────────────────────────────────── */
+    .data-chip {
+      position: relative;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.06), rgba(180, 0, 255, 0.06));
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .data-chip::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.08), transparent);
+      animation: chipScan 3s ease-in-out infinite;
+    }
+    @keyframes chipScan {
+      0%   { left: -100%; }
+      100% { left: 200%; }
+    }
+
+    /* ── Architecture Connector Lines ──────────────────────── */
+    .arch-connector {
+      position: relative;
+    }
+    .arch-connector::after {
+      content: '';
+      position: absolute;
+      left: 24px;
+      top: 100%;
+      width: 2px;
+      height: 32px;
+      background: linear-gradient(to bottom, #00f0ff44, transparent);
+    }
+    .arch-connector:last-child::after {
+      display: none;
+    }
+
+    /* ── Section Divider ───────────────────────────────────── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #00f0ff33, #b400ff33, transparent);
+      margin: 0 auto;
+      max-width: 80%;
+    }
+
+    /* ── HUD Corners ───────────────────────────────────────── */
+    .hud-corners {
+      position: relative;
+    }
+    .hud-corners::before,
+    .hud-corners::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: #00f0ff55;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .hud-corners::before {
+      top: -1px; left: -1px;
+      border-width: 2px 0 0 2px;
+      border-radius: 4px 0 0 0;
+    }
+    .hud-corners::after {
+      bottom: -1px; right: -1px;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 4px 0;
+    }
+
+    /* ── Scrollbar ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(#00f0ff44, #b400ff44);
+      border-radius: 3px;
+    }
+
+    /* ── Misc ──────────────────────────────────────────────── */
+    .text-gradient-cyber {
+      background: linear-gradient(135deg, #00f0ff, #b400ff, #00ff9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #00ff9d;
+      box-shadow: 0 0 8px #00ff9d;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(0.8); }
+    }
+    .float-anim {
+      animation: floatY 6s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+  </style>
+</head>
+
+<body class="font-noto">
+  <!-- ═══════════════════ Three.js Background ═══════════════════ -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ═══════════════════ Main Content ══════════════════════════ -->
+  <div class="relative z-10">
+
+    <!-- ──────────── HERO SECTION ──────────── -->
+    <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center px-4 text-center overflow-hidden">
+      <!-- Decorative HUD ring -->
+      <div class="absolute w-[500px] h-[500px] md:w-[700px] md:h-[700px] rounded-full border border-neon-cyan/10 animate-[spin_60s_linear_infinite]"></div>
+      <div class="absolute w-[400px] h-[400px] md:w-[560px] md:h-[560px] rounded-full border border-neon-purple/10 animate-[spin_45s_linear_infinite_reverse]"></div>
+
+      <p class="font-jetbrains text-neon-green/60 text-sm tracking-[0.4em] uppercase mb-4 reveal">// initializing virtual studio</p>
+
+      <h1 class="font-orbitron text-5xl sm:text-6xl md:text-8xl font-black tracking-wider glow-cyan text-neon-cyan reveal" style="transition-delay:0.1s">
+        张明远
+      </h1>
+
+      <p class="mt-4 font-orbitron text-lg sm:text-xl md:text-2xl text-neon-purple/80 glow-purple tracking-wide reveal" style="transition-delay:0.25s">
+        高级全栈工程师
+      </p>
+
+      
+      <blockquote class="mt-8 max-w-xl italic text-white/40 text-sm font-jetbrains reveal" style="transition-delay:0.4s">
+        "每一段经历都是通往未来的阶梯。"
+      </blockquote>
+      
+
+      <!-- Scroll indicator -->
+      <div class="absolute bottom-10 flex flex-col items-center gap-2 text-neon-cyan/40 reveal" style="transition-delay:0.6s">
+        <span class="font-jetbrains text-xs tracking-widest uppercase">Scroll to explore</span>
+        <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── THEME / OPENING ──────────── -->
+    <section class="py-24 px-4 md:px-8 max-w-4xl mx-auto">
+      <div class="reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-2">// mission_briefing</p>
+        <h2 class="font-orbitron text-2xl md:text-3xl font-bold text-neon-cyan glow-cyan mb-8">
+          拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务...
+        </h2>
+      </div>
+
+      <div class="glass scanlines p-8 md:p-12 neon-border hud-corners reveal" style="transition-delay:0.15s">
+        <p class="text-white/70 leading-relaxed text-base md:text-lg whitespace-pre-line">张明远，高级全栈工程师。拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务问题，带领团队交付多个核心系统。</p>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── TIMELINE — HOLOGRAPHIC CARDS ──────────── -->
+    <section class="py-24 px-4 md:px-8 max-w-5xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-2">// career.timeline</p>
+        <h2 class="font-orbitron text-3xl md:text-4xl font-bold text-gradient-cyber">Career Timeline</h2>
+      </div>
+
+      <div class="relative">
+        <!-- Vertical line -->
+        <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-neon-cyan/30 via-neon-purple/30 to-neon-green/30 hidden sm:block"></div>
+
+        
+        <div class="relative mb-12 sm:mb-16
+                    sm:pr-[calc(50%+2rem)] sm:text-right
+                    reveal-left"
+             style="transition-delay:0.0s">
+
+          <!-- Timeline node -->
+          <div class="absolute left-4 sm:left-1/2 top-6 sm:-translate-x-1/2 z-10 hidden sm:flex items-center justify-center">
+            <div class="w-4 h-4 rounded-full bg-dark-800 border-2
+                        border-neon-cyan shadow-[0_0_12px_#00f0ff]">
+            </div>
+          </div>
+
+          <!-- Card -->
+          <div class="glass holo-card scanlines p-6 md:p-8 ml-10 sm:ml-0">
+            <div class="holo-shimmer"></div>
+
+            <!-- Year badge -->
+            <div class="flex items-center gap-3 mb-3 ">
+              <span class="font-orbitron text-sm font-bold px-3 py-1 rounded-full
+                           bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/30">
+                2021
+              </span>
+              <span class="font-jetbrains text-xs text-white/30 uppercase tracking-wider">2021.03 - 至今</span>
+            </div>
+
+            <h3 class="font-orbitron text-lg md:text-xl font-semibold text-white mb-2">高级后端工程师的岁月</h3>
+
+            
+            <p class="text-neon-cyan/50 text-xs font-jetbrains uppercase tracking-wider mb-3">在字节跳动，张明远担任高级后端工程师。</p>
+            
+
+            <p class="text-white/60 text-sm leading-relaxed mb-4">主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+</p>
+
+            
+            <div class="border-l-2 border-neon-purple/40 pl-4 mb-4">
+              <p class="text-neon-purple/70 text-sm italic font-jetbrains">"“我在这段旅程中找到了自己的方向。”"</p>
+            </div>
+            
+
+            
+            <div class="mt-3">
+              <p class="font-jetbrains text-xs text-neon-green/50 italic leading-relaxed">在这个过程中，张明远熟练掌握了Go, Kubernetes, gRPC, Redis, Kafka等技术。</p>
+            </div>
+            
+
+            
+            <div class="mt-4 p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+              <p class="text-white/40 text-xs font-jetbrains italic">"每一段经历都是成长的基石。"</p>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="relative mb-12 sm:mb-16
+                    sm:pl-[calc(50%+2rem)]
+                    reveal-right"
+             style="transition-delay:0.1s">
+
+          <!-- Timeline node -->
+          <div class="absolute left-4 sm:left-1/2 top-6 sm:-translate-x-1/2 z-10 hidden sm:flex items-center justify-center">
+            <div class="w-4 h-4 rounded-full bg-dark-800 border-2
+                        border-neon-cyan shadow-[0_0_12px_#00f0ff]">
+            </div>
+          </div>
+
+          <!-- Card -->
+          <div class="glass holo-card scanlines p-6 md:p-8 ml-10 sm:ml-0">
+            <div class="holo-shimmer"></div>
+
+            <!-- Year badge -->
+            <div class="flex items-center gap-3 mb-3 ">
+              <span class="font-orbitron text-sm font-bold px-3 py-1 rounded-full
+                           bg-neon-cyan/10 text-neon-cyan border border-neon-cyan/30">
+                2018
+              </span>
+              <span class="font-jetbrains text-xs text-white/30 uppercase tracking-wider">2018.06 - 2021.02</span>
+            </div>
+
+            <h3 class="font-orbitron text-lg md:text-xl font-semibold text-white mb-2">全栈开发工程师的岁月</h3>
+
+            
+            <p class="text-neon-cyan/50 text-xs font-jetbrains uppercase tracking-wider mb-3">在阿里巴巴，张明远担任全栈开发工程师。</p>
+            
+
+            <p class="text-white/60 text-sm leading-relaxed mb-4">参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+</p>
+
+            
+            <div class="border-l-2 border-neon-purple/40 pl-4 mb-4">
+              <p class="text-neon-purple/70 text-sm italic font-jetbrains">"“我在这段旅程中找到了自己的方向。”"</p>
+            </div>
+            
+
+            
+            <div class="mt-3">
+              <p class="font-jetbrains text-xs text-neon-green/50 italic leading-relaxed">在这个过程中，张明远熟练掌握了Java, React, MySQL, Redis, RocketMQ等技术。</p>
+            </div>
+            
+
+            
+            <div class="mt-4 p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+              <p class="text-white/40 text-xs font-jetbrains italic">"每一段经历都是成长的基石。"</p>
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="relative mb-12 sm:mb-16
+                    sm:pr-[calc(50%+2rem)] sm:text-right
+                    reveal-left"
+             style="transition-delay:0.2s">
+
+          <!-- Timeline node -->
+          <div class="absolute left-4 sm:left-1/2 top-6 sm:-translate-x-1/2 z-10 hidden sm:flex items-center justify-center">
+            <div class="w-4 h-4 rounded-full bg-dark-800 border-2
+                        border-neon-pink shadow-[0_0_12px_#ff00e5]">
+            </div>
+          </div>
+
+          <!-- Card -->
+          <div class="glass holo-card scanlines p-6 md:p-8 ml-10 sm:ml-0">
+            <div class="holo-shimmer"></div>
+
+            <!-- Year badge -->
+            <div class="flex items-center gap-3 mb-3 ">
+              <span class="font-orbitron text-sm font-bold px-3 py-1 rounded-full
+                           bg-neon-pink/10 text-neon-pink border border-neon-pink/30
+                           ">
+                2016
+              </span>
+              <span class="font-jetbrains text-xs text-white/30 uppercase tracking-wider">2016.07 - 2018.05</span>
+            </div>
+
+            <h3 class="font-orbitron text-lg md:text-xl font-semibold text-white mb-2">初级开发工程师的岁月</h3>
+
+            
+            <p class="text-neon-cyan/50 text-xs font-jetbrains uppercase tracking-wider mb-3">在创业公司（智慧物流），张明远担任初级开发工程师。</p>
+            
+
+            <p class="text-white/60 text-sm leading-relaxed mb-4">作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+</p>
+
+            
+            <div class="border-l-2 border-neon-purple/40 pl-4 mb-4">
+              <p class="text-neon-purple/70 text-sm italic font-jetbrains">"“我在这段旅程中找到了自己的方向。”"</p>
+            </div>
+            
+
+            
+            <div class="mt-3">
+              <p class="font-jetbrains text-xs text-neon-green/50 italic leading-relaxed">在这个过程中，张明远熟练掌握了Python, Django, PostgreSQL, Celery, 高德地图API等技术。</p>
+            </div>
+            
+
+            
+            <div class="mt-4 p-3 rounded-lg bg-white/[0.02] border border-white/[0.05]">
+              <p class="text-white/40 text-xs font-jetbrains italic">"每一段经历都是成长的基石。"</p>
+            </div>
+            
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── PROJECT WALL ──────────── -->
+    <section class="py-24 px-4 md:px-8 max-w-6xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-2">// project.wall</p>
+        <h2 class="font-orbitron text-3xl md:text-4xl font-bold text-gradient-cyber">Project Wall</h2>
+        
+        <p class="mt-4 text-white/40 text-sm max-w-2xl mx-auto">在这些项目中，张明远参与了CloudFlow、DataLens、SmartRouter等重要项目，每一个都书写着技术探索的传奇。</p>
+        
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <div class="glass project-card scanlines p-6 reveal-scale" style="transition-delay:0.0s">
+          <div class="flex items-start justify-between mb-4">
+            <div class="pulse-dot mt-1.5"></div>
+            <span class="font-jetbrains text-[10px] text-neon-purple/50 uppercase tracking-widest">project_01</span>
+          </div>
+
+          <h3 class="font-orbitron text-base font-semibold text-white mb-2">CloudFlow</h3>
+
+          
+          <p class="font-jetbrains text-xs text-neon-cyan/60 mb-2">核心维护者</p>
+          
+
+          <p class="text-white/50 text-sm leading-relaxed mb-4">开源的云原生工作流引擎，支持DAG调度和动态扩缩容</p>
+
+          
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">Go</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">Kubernetes Operator</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">Argo Workflows</span>
+            
+          </div>
+          
+
+          
+          <a href="https://github.com/example/cloudflow" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-1.5 font-jetbrains text-xs text-neon-green/60 hover:text-neon-green transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View Project
+          </a>
+          
+        </div>
+        
+        <div class="glass project-card scanlines p-6 reveal-scale" style="transition-delay:0.08s">
+          <div class="flex items-start justify-between mb-4">
+            <div class="pulse-dot mt-1.5"></div>
+            <span class="font-jetbrains text-[10px] text-neon-purple/50 uppercase tracking-widest">project_02</span>
+          </div>
+
+          <h3 class="font-orbitron text-base font-semibold text-white mb-2">DataLens</h3>
+
+          
+          <p class="font-jetbrains text-xs text-neon-cyan/60 mb-2">技术负责人</p>
+          
+
+          <p class="text-white/50 text-sm leading-relaxed mb-4">实时数据可视化平台，支持多种数据源接入和自定义仪表盘</p>
+
+          
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">TypeScript</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">React</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">D3.js</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">ClickHouse</span>
+            
+          </div>
+          
+
+          
+          <a href="https://github.com/example/datalens" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-1.5 font-jetbrains text-xs text-neon-green/60 hover:text-neon-green transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View Project
+          </a>
+          
+        </div>
+        
+        <div class="glass project-card scanlines p-6 reveal-scale" style="transition-delay:0.16s">
+          <div class="flex items-start justify-between mb-4">
+            <div class="pulse-dot mt-1.5"></div>
+            <span class="font-jetbrains text-[10px] text-neon-purple/50 uppercase tracking-widest">project_03</span>
+          </div>
+
+          <h3 class="font-orbitron text-base font-semibold text-white mb-2">SmartRouter</h3>
+
+          
+          <p class="font-jetbrains text-xs text-neon-cyan/60 mb-2">算法开发</p>
+          
+
+          <p class="text-white/50 text-sm leading-relaxed mb-4">基于机器学习的智能路由优化系统</p>
+
+          
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">Python</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">scikit-learn</span>
+            
+            <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded-full bg-neon-cyan/8 text-neon-cyan/60 border border-neon-cyan/15">FastAPI</span>
+            
+          </div>
+          
+
+          
+        </div>
+        
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── CODE TERMINAL — SKILLS ──────────── -->
+    <section class="py-24 px-4 md:px-8 max-w-4xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-2">// skills.terminal</p>
+        <h2 class="font-orbitron text-3xl md:text-4xl font-bold text-gradient-cyber">Code Terminal</h2>
+      </div>
+
+      
+      <div class="mb-8 reveal" style="transition-delay:0.1s">
+        <p class="text-white/50 text-sm leading-relaxed">在职业旅程中，张明远掌握了众多技能：Python、Go、TypeScript、Kubernetes、Docker、AWS、PostgreSQL、Redis、gRPC、React。这些技能构成了他/她的核心竞争力。</p>
+      </div>
+      
+
+      <div class="terminal-bg reveal-scale" style="transition-delay:0.2s" id="terminal-section">
+        <div class="terminal-header">
+          <div class="terminal-dot bg-red-500/80"></div>
+          <div class="terminal-dot bg-yellow-500/80"></div>
+          <div class="terminal-dot bg-green-500/80"></div>
+          <span class="ml-3 font-jetbrains text-xs text-white/30">张明远@virtual-studio:~</span>
+        </div>
+        <div class="p-6 min-h-[280px]" id="terminal-body">
+          <div class="terminal-line mb-2"><span class="text-neon-cyan">$</span> <span class="text-white/60">cat skills.json</span></div>
+          <div class="terminal-line mb-1 text-white/30">{</div>
+          <div id="terminal-skills" class="space-y-1">
+            <!-- Skills injected by JS -->
+          </div>
+          <div class="terminal-line text-white/30">}</div>
+          <div class="terminal-line mt-4"><span class="text-neon-cyan">$</span> <span class="text-neon-green cursor-blink"></span></div>
+        </div>
+      </div>
+
+      
+      <div class="mt-8 glass p-6 reveal" style="transition-delay:0.3s">
+        <p class="font-jetbrains text-xs text-neon-cyan/50 uppercase tracking-wider mb-3">// languages</p>
+        <div class="flex flex-wrap gap-3">
+          
+          <span class="font-jetbrains text-sm px-3 py-1 rounded-lg bg-neon-purple/8 text-neon-purple/70 border border-neon-purple/20">中文（母语）</span>
+          
+          <span class="font-jetbrains text-sm px-3 py-1 rounded-lg bg-neon-purple/8 text-neon-purple/70 border border-neon-purple/20">英文（流利，CET-6 580）</span>
+          
+        </div>
+      </div>
+      
+
+      
+      <div class="mt-6 glass p-6 reveal" style="transition-delay:0.4s">
+        <p class="font-jetbrains text-xs text-neon-cyan/50 uppercase tracking-wider mb-3">// certifications</p>
+        <div class="flex flex-wrap gap-3">
+          
+          <span class="font-jetbrains text-sm px-3 py-1 rounded-lg bg-neon-green/8 text-neon-green/70 border border-neon-green/20 flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-neon-green/50" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            AWS Solutions Architect Professional
+          </span>
+          
+          <span class="font-jetbrains text-sm px-3 py-1 rounded-lg bg-neon-green/8 text-neon-green/70 border border-neon-green/20 flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-neon-green/50" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            CKA (Certified Kubernetes Administrator)
+          </span>
+          
+          <span class="font-jetbrains text-sm px-3 py-1 rounded-lg bg-neon-green/8 text-neon-green/70 border border-neon-green/20 flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-neon-green/50" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            系统架构设计师（软考高级）
+          </span>
+          
+        </div>
+      </div>
+      
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── ARCHITECTURE BOARD — EXPERIENCE ──────────── -->
+    <section class="py-24 px-4 md:px-8 max-w-5xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-2">// experience.architecture</p>
+        <h2 class="font-orbitron text-3xl md:text-4xl font-bold text-gradient-cyber">Architecture Board</h2>
+      </div>
+
+      <div class="relative">
+        
+        <div class="arch-connector reveal" style="transition-delay:0.0s">
+          <div class="glass scanlines p-6 md:p-8 hud-corners ml-12">
+            <!-- Connector node -->
+            <div class="absolute left-[-36px] top-8 w-3 h-3 rounded-full bg-neon-cyan shadow-[0_0_10px_#00f0ff] hidden sm:block"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-orbitron text-lg font-semibold text-white">高级后端工程师</h3>
+                <p class="font-jetbrains text-sm text-neon-cyan/70">字节跳动</p>
+              </div>
+              <span class="font-jetbrains text-xs text-neon-purple/50 whitespace-nowrap bg-neon-purple/8 px-3 py-1 rounded-full border border-neon-purple/15 self-start">
+                2021.03 - 至今
+              </span>
+            </div>
+
+            
+            <p class="text-white/55 text-sm leading-relaxed mb-4 whitespace-pre-line">主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+</p>
+            
+
+            
+            <div class="flex flex-wrap gap-1.5">
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Go</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Kubernetes</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">gRPC</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Redis</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Kafka</span>
+              
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="arch-connector reveal" style="transition-delay:0.12s">
+          <div class="glass scanlines p-6 md:p-8 hud-corners ml-12">
+            <!-- Connector node -->
+            <div class="absolute left-[-36px] top-8 w-3 h-3 rounded-full bg-neon-cyan shadow-[0_0_10px_#00f0ff] hidden sm:block"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-orbitron text-lg font-semibold text-white">全栈开发工程师</h3>
+                <p class="font-jetbrains text-sm text-neon-cyan/70">阿里巴巴</p>
+              </div>
+              <span class="font-jetbrains text-xs text-neon-purple/50 whitespace-nowrap bg-neon-purple/8 px-3 py-1 rounded-full border border-neon-purple/15 self-start">
+                2018.06 - 2021.02
+              </span>
+            </div>
+
+            
+            <p class="text-white/55 text-sm leading-relaxed mb-4 whitespace-pre-line">参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+</p>
+            
+
+            
+            <div class="flex flex-wrap gap-1.5">
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Java</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">React</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">MySQL</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Redis</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">RocketMQ</span>
+              
+            </div>
+            
+          </div>
+        </div>
+        
+        <div class="arch-connector reveal" style="transition-delay:0.24s">
+          <div class="glass scanlines p-6 md:p-8 hud-corners ml-12">
+            <!-- Connector node -->
+            <div class="absolute left-[-36px] top-8 w-3 h-3 rounded-full bg-neon-cyan shadow-[0_0_10px_#00f0ff] hidden sm:block"></div>
+
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-orbitron text-lg font-semibold text-white">初级开发工程师</h3>
+                <p class="font-jetbrains text-sm text-neon-cyan/70">创业公司（智慧物流）</p>
+              </div>
+              <span class="font-jetbrains text-xs text-neon-purple/50 whitespace-nowrap bg-neon-purple/8 px-3 py-1 rounded-full border border-neon-purple/15 self-start">
+                2016.07 - 2018.05
+              </span>
+            </div>
+
+            
+            <p class="text-white/55 text-sm leading-relaxed mb-4 whitespace-pre-line">作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+</p>
+            
+
+            
+            <div class="flex flex-wrap gap-1.5">
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Python</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Django</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">PostgreSQL</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">Celery</span>
+              
+              <span class="font-jetbrains text-[10px] px-2 py-0.5 rounded bg-white/[0.04] text-white/40 border border-white/[0.08]">高德地图API</span>
+              
+            </div>
+            
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── EDUCATION — DATA CHIPS ──────────── -->
+    <section class="py-24 px-4 md:px-8 max-w-4xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-2">// education.memory_modules</p>
+        <h2 class="font-orbitron text-3xl md:text-4xl font-bold text-gradient-cyber">Memory Modules</h2>
+        
+        <p class="mt-4 text-white/40 text-sm max-w-2xl mx-auto">在浙江大学，张明远学习了计算机科学与技术 硕士，为未来的职业发展奠定了坚实基础。</p>
+        
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div class="data-chip p-6 reveal-scale" style="transition-delay:0.0s">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-neon-cyan/70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-orbitron text-base font-semibold text-white">浙江大学</h3>
+              <p class="font-jetbrains text-xs text-neon-cyan/50">2014.09 - 2016.06</p>
+            </div>
+          </div>
+
+          <p class="text-neon-purple/70 text-sm font-medium mb-3">计算机科学与技术 硕士</p>
+
+          
+          <p class="text-white/45 text-xs leading-relaxed">研究方向：分布式计算，发表SCI论文2篇</p>
+          
+
+          <!-- Decorative chip circuit lines -->
+          <div class="mt-4 flex gap-1">
+            <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/20 to-transparent"></div>
+            <div class="h-px w-8 bg-neon-cyan/10"></div>
+            <div class="h-px w-4 bg-neon-purple/15"></div>
+          </div>
+        </div>
+        
+        <div class="data-chip p-6 reveal-scale" style="transition-delay:0.1s">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-lg bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center">
+              <svg class="w-5 h-5 text-neon-cyan/70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-orbitron text-base font-semibold text-white">华中科技大学</h3>
+              <p class="font-jetbrains text-xs text-neon-cyan/50">2010.09 - 2014.06</p>
+            </div>
+          </div>
+
+          <p class="text-neon-purple/70 text-sm font-medium mb-3">软件工程 学士</p>
+
+          
+          <p class="text-white/45 text-xs leading-relaxed">GPA 3.8/4.0，校级优秀毕业生</p>
+          
+
+          <!-- Decorative chip circuit lines -->
+          <div class="mt-4 flex gap-1">
+            <div class="h-px flex-1 bg-gradient-to-r from-neon-cyan/20 to-transparent"></div>
+            <div class="h-px w-8 bg-neon-cyan/10"></div>
+            <div class="h-px w-4 bg-neon-purple/15"></div>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ──────────── CLOSING ──────────── -->
+    <section class="py-32 px-4 md:px-8 max-w-3xl mx-auto text-center">
+      <div class="reveal">
+        <p class="font-jetbrains text-neon-green/50 text-xs tracking-[0.3em] uppercase mb-6">// transmission.end</p>
+      </div>
+
+      
+      <div class="glass scanlines p-8 md:p-12 neon-border hud-corners mb-12 reveal" style="transition-delay:0.1s">
+        <p class="text-white/60 leading-relaxed text-base md:text-lg whitespace-pre-line">张明远的故事还在继续，未来充满无限可能。</p>
+      </div>
+      
+
+      
+      <div class="reveal float-anim" style="transition-delay:0.25s">
+        <blockquote class="relative inline-block">
+          <span class="absolute -top-6 -left-4 text-4xl text-neon-cyan/15 font-serif">"</span>
+          <p class="font-orbitron text-xl md:text-2xl font-semibold text-gradient-cyber leading-relaxed">
+            每一段经历都是通往未来的阶梯。
+          </p>
+          <span class="absolute -bottom-6 -right-4 text-4xl text-neon-purple/15 font-serif">"</span>
+        </blockquote>
+        <p class="mt-8 font-jetbrains text-sm text-neon-cyan/40">— 张明远</p>
+      </div>
+      
+
+      <!-- Status bar -->
+      <div class="mt-20 reveal" style="transition-delay:0.4s">
+        <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/[0.03] border border-white/[0.06]">
+          <div class="pulse-dot"></div>
+          <span class="font-jetbrains text-xs text-white/30">
+            张明远 &middot; 高级全栈工程师 &middot; Virtual Studio Active
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ──────────── FOOTER ──────────── -->
+    <footer class="py-8 text-center border-t border-white/[0.04]">
+      <p class="font-jetbrains text-[10px] text-white/15 tracking-wider">
+        RESUME STORY &middot; IMMERSIVE 3D STUDIO &middot; 张明远
+      </p>
+    </footer>
+  </div>
+
+  <!-- ═══════════════════ SCRIPTS ═══════════════════════════════ -->
+  <script>
+  /* ── Three.js Particle Background ───────────────────────── */
+  (function () {
+    const canvas = document.getElementById('bg-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 50;
+
+    /* Particles */
+    const PARTICLE_COUNT = 220;
+    const positions = new Float32Array(PARTICLE_COUNT * 3);
+    const colors    = new Float32Array(PARTICLE_COUNT * 3);
+    const sizes     = new Float32Array(PARTICLE_COUNT);
+    const speeds    = new Float32Array(PARTICLE_COUNT);
+
+    const palette = [
+      [0, 0.94, 1],      /* cyan */
+      [0.7, 0, 1],       /* purple */
+      [0, 1, 0.62],      /* green */
+    ];
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      positions[i * 3]     = (Math.random() - 0.5) * 120;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 120;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 80;
+
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      colors[i * 3]     = c[0];
+      colors[i * 3 + 1] = c[1];
+      colors[i * 3 + 2] = c[2];
+
+      sizes[i]  = Math.random() * 2.5 + 0.5;
+      speeds[i] = Math.random() * 0.3 + 0.05;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('size',     new THREE.BufferAttribute(sizes, 1));
+
+    const mat = new THREE.PointsMaterial({
+      size: 1.2,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.6,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+
+    /* Wireframe geometric shapes */
+    const shapes = [];
+    const shapeGeos = [
+      new THREE.IcosahedronGeometry(3, 0),
+      new THREE.OctahedronGeometry(2.5, 0),
+      new THREE.TetrahedronGeometry(2, 0),
+    ];
+    const shapeColors = [0x00f0ff, 0xb400ff, 0x00ff9d];
+
+    for (let i = 0; i < 5; i++) {
+      const g = shapeGeos[i % shapeGeos.length];
+      const m = new THREE.MeshBasicMaterial({
+        color: shapeColors[i % shapeColors.length],
+        wireframe: true,
+        transparent: true,
+        opacity: 0.08,
+      });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(
+        (Math.random() - 0.5) * 80,
+        (Math.random() - 0.5) * 80,
+        (Math.random() - 0.5) * 40
+      );
+      mesh.userData.rotSpeed = {
+        x: (Math.random() - 0.5) * 0.005,
+        y: (Math.random() - 0.5) * 0.005,
+      };
+      scene.add(mesh);
+      shapes.push(mesh);
+    }
+
+    /* Mouse parallax */
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    /* Animation loop */
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const posArr = geo.attributes.position.array;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        posArr[i * 3 + 1] += speeds[i] * 0.15;
+        if (posArr[i * 3 + 1] > 60) posArr[i * 3 + 1] = -60;
+      }
+      geo.attributes.position.needsUpdate = true;
+
+      points.rotation.y += 0.0003;
+      points.rotation.x += 0.0001;
+
+      shapes.forEach((s) => {
+        s.rotation.x += s.userData.rotSpeed.x;
+        s.rotation.y += s.userData.rotSpeed.y;
+      });
+
+      camera.position.x += (mouseX * 3 - camera.position.x) * 0.02;
+      camera.position.y += (-mouseY * 3 - camera.position.y) * 0.02;
+      camera.lookAt(scene.position);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  })();
+
+  /* ── IntersectionObserver — Scroll Reveal ───────────────── */
+  (function () {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach((el) => {
+      observer.observe(el);
+    });
+  })();
+
+  /* ── Terminal Typing Animation ──────────────────────────── */
+  (function () {
+    const skills = ["Python", "Go", "TypeScript", "Kubernetes", "Docker", "AWS", "PostgreSQL", "Redis", "gRPC", "React", "Vue.js", "Terraform"];
+    const container = document.getElementById('terminal-skills');
+    if (!container || !skills || !skills.length) return;
+
+    let started = false;
+
+    const termObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !started) {
+            started = true;
+            typeSkills(0);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+    termObserver.observe(document.getElementById('terminal-section'));
+
+    function typeSkills(idx) {
+      if (idx >= skills.length) return;
+      const skill = skills[idx];
+      const line = document.createElement('div');
+      line.className = 'terminal-line';
+      line.style.opacity = '0';
+      const isLast = idx === skills.length - 1;
+      line.innerHTML = '  <span class="text-neon-green">"' + skill + '"</span>' + (isLast ? '' : '<span class="text-white/20">,</span>');
+      container.appendChild(line);
+
+      requestAnimationFrame(() => {
+        line.style.transition = 'opacity 0.3s ease';
+        line.style.opacity = '1';
+      });
+
+      setTimeout(() => typeSkills(idx + 1), 120);
+    }
+  })();
+  </script>
+</body>
+</html>

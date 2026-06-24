@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ story.hero_name }} — {{ story.hero_title }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            ink: { DEFAULT: '#1a1a1a', light: '#555555', muted: '#888888', faint: '#bbbbbb' },
+            paper: { DEFAULT: '#fafaf9', warm: '#f5f5f0', line: '#e8e8e4' },
+            accent: { DEFAULT: '#2563eb', soft: '#dbeafe' },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; -webkit-font-smoothing: antialiased; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Thin horizontal rule */
+    .divider { border: none; border-top: 1px solid #e8e8e4; margin: 0; }
+
+    /* Print */
+    @media print {
+      .reveal { opacity: 1 !important; transform: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink font-sans">
+
+  {# ─── HERO ─── #}
+  <header class="max-w-2xl mx-auto px-6 pt-24 pb-16 md:pt-32 md:pb-20 reveal">
+    <p class="text-ink-muted text-sm tracking-wide uppercase mb-4">{{ story.hero_title }}</p>
+    <h1 class="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.1]">
+      {{ story.hero_name }}
+    </h1>
+    {% if story.theme %}
+    <p class="mt-6 text-lg text-ink-light leading-relaxed max-w-xl">{{ story.theme }}</p>
+    {% endif %}
+    <hr class="divider mt-12">
+  </header>
+
+  <main class="max-w-2xl mx-auto px-6">
+
+    {# ─── OPENING ─── #}
+    {% if story.opening %}
+    <section class="pb-16 reveal">
+      <p class="text-ink-light text-base md:text-lg leading-[1.8]">{{ story.opening }}</p>
+    </section>
+    {% endif %}
+
+    {# ─── TIMELINE ─── #}
+    {% if story.timeline %}
+    <section class="pb-16">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-10 reveal">经历</h2>
+      <div class="space-y-12">
+        {% for entry in story.timeline %}
+        <article class="reveal">
+          <div class="flex items-baseline gap-4 mb-3">
+            {% if entry.period %}
+            <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">{{ entry.period }}</time>
+            {% else %}
+            <span class="flex-shrink-0 w-28"></span>
+            {% endif %}
+            <h3 class="text-lg font-medium text-ink">{{ entry.title }}</h3>
+          </div>
+
+          {% if entry.scene %}
+          <div class="flex gap-4">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted leading-relaxed">{{ entry.scene }}</p>
+          </div>
+          {% endif %}
+
+          {% if entry.narrative %}
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-light leading-[1.8] whitespace-pre-line">{{ entry.narrative }}</p>
+          </div>
+          {% endif %}
+
+          {% if entry.inner_voice %}
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-ink-muted italic font-serif">{{ entry.inner_voice }}</p>
+          </div>
+          {% endif %}
+
+          {% if entry.tech_weaved %}
+          <div class="flex gap-4 mt-2">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-xs text-ink-faint leading-relaxed">{{ entry.tech_weaved }}</p>
+          </div>
+          {% endif %}
+
+          {% if entry.highlight_quote %}
+          <div class="flex gap-4 mt-3">
+            <span class="flex-shrink-0 w-28"></span>
+            <p class="text-sm text-accent font-serif italic">"{{ entry.highlight_quote }}"</p>
+          </div>
+          {% endif %}
+
+          {% if not loop.last %}
+          <hr class="divider mt-10 ml-32">
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# ─── SKILLS ─── #}
+    {% if resume.skills %}
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-6">技能</h2>
+      {% if story.skills_as_story %}
+      <p class="text-sm text-ink-light leading-[1.8] mb-4">{{ story.skills_as_story }}</p>
+      {% endif %}
+      <div class="flex flex-wrap gap-2">
+        {% for skill in resume.skills %}
+        <span class="text-xs px-3 py-1 rounded-full border border-paper-line text-ink-light">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# ─── EDUCATION ─── #}
+    {% if resume.education %}
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-6">教育</h2>
+      {% if story.education_origin %}
+      <p class="text-sm text-ink-light leading-[1.8] mb-6">{{ story.education_origin }}</p>
+      {% endif %}
+      <div class="space-y-5">
+        {% for edu in resume.education %}
+        <div class="flex items-baseline gap-4">
+          <time class="text-xs text-ink-faint tabular-nums flex-shrink-0 w-28">{{ edu.period }}</time>
+          <div>
+            <p class="text-sm font-medium text-ink">{{ edu.institution }}</p>
+            <p class="text-sm text-ink-muted">{{ edu.degree }}</p>
+            {% if edu.highlights %}
+            <p class="text-xs text-ink-faint mt-1">{{ edu.highlights }}</p>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# ─── PROJECTS ─── #}
+    {% if resume.projects %}
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-6">项目</h2>
+      {% if story.projects_as_legend %}
+      <p class="text-sm text-ink-light leading-[1.8] mb-6">{{ story.projects_as_legend }}</p>
+      {% endif %}
+      <div class="space-y-6">
+        {% for proj in resume.projects %}
+        <div class="reveal">
+          <div class="flex items-baseline gap-3">
+            <h3 class="text-sm font-medium text-ink">{{ proj.name }}</h3>
+            {% if proj.url %}
+            <a href="{{ proj.url }}" target="_blank" rel="noopener" class="text-xs text-accent hover:underline">↗</a>
+            {% endif %}
+          </div>
+          {% if proj.description %}
+          <p class="text-sm text-ink-light leading-relaxed mt-1">{{ proj.description }}</p>
+          {% endif %}
+          {% if proj.tech_stack %}
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            {% for t in proj.tech_stack.split(',') %}
+            <span class="text-[11px] px-2 py-0.5 rounded bg-paper-warm text-ink-muted">{{ t.strip() }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# ─── LANGUAGES & CERTIFICATIONS ─── #}
+    {% if resume.languages or resume.certifications %}
+    <section class="pb-16 reveal">
+      <hr class="divider mb-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+        {% if resume.languages %}
+        <div>
+          <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-4">语言</h2>
+          <ul class="space-y-1">
+            {% for lang in resume.languages %}
+            <li class="text-sm text-ink-light">{{ lang }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+        {% if resume.certifications %}
+        <div>
+          <h2 class="text-xs font-medium tracking-[0.15em] uppercase text-ink-muted mb-4">证书</h2>
+          <ul class="space-y-1">
+            {% for cert in resume.certifications %}
+            <li class="text-sm text-ink-light">{{ cert }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# ─── CLOSING ─── #}
+    {% if story.closing or story.signature_quote %}
+    <section class="pb-20 reveal">
+      <hr class="divider mb-10">
+      {% if story.closing %}
+      <p class="text-sm text-ink-light leading-[1.8] mb-6">{{ story.closing }}</p>
+      {% endif %}
+      {% if story.signature_quote %}
+      <blockquote class="border-l-2 border-accent pl-5">
+        <p class="text-base font-serif italic text-ink">"{{ story.signature_quote }}"</p>
+      </blockquote>
+      {% endif %}
+    </section>
+    {% endif %}
+
+  </main>
+
+  <footer class="max-w-2xl mx-auto px-6 pb-12">
+    <hr class="divider mb-6">
+    <p class="text-xs text-ink-faint text-center">Generated by Resume Story</p>
+  </footer>
+
+  <script>
+    (function () {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+</body>
+</html>

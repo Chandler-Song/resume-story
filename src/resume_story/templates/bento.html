@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ resume.name }} - Bento Resume | Resume Story</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            chinese: ['Noto Sans SC', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              900: '#0a0a0f',
+              800: '#111118',
+              700: '#16161f',
+              600: '#1c1c28',
+              500: '#242432',
+              400: '#2e2e3e',
+            },
+            accent: {
+              blue: '#3b82f6',
+              purple: '#8b5cf6',
+              pink: '#ec4899',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              indigo: '#6366f1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+      background: #0a0a0f;
+      color: #e2e8f0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-chinese { font-family: 'Noto Sans SC', 'Inter', sans-serif; }
+
+    /* Bento card base */
+    .bento-card {
+      background: linear-gradient(135deg, rgba(22, 22, 31, 0.9) 0%, rgba(17, 17, 24, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 1.25rem;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 50%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-3px) scale(1.005);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 20px 60px -15px rgba(0, 0, 0, 0.5),
+        0 0 40px -10px rgba(99, 102, 241, 0.08);
+    }
+
+    .bento-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Hero card gradient */
+    .hero-gradient {
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(22, 22, 31, 0.95) 0%, rgba(17, 17, 24, 0.98) 100%);
+    }
+
+    /* Stats card glow */
+    .stat-glow {
+      position: relative;
+    }
+    .stat-glow .stat-number {
+      background: linear-gradient(135deg, #fff 30%, rgba(139, 92, 246, 0.8));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Quote card */
+    .quote-card {
+      background:
+        radial-gradient(ellipse at 30% 50%, rgba(139, 92, 246, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 30%, rgba(59, 130, 246, 0.08) 0%, transparent 60%),
+        linear-gradient(135deg, rgba(22, 22, 31, 0.95) 0%, rgba(17, 17, 24, 0.98) 100%);
+    }
+
+    /* Skill pills */
+    .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .skill-pill:hover {
+      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(139, 92, 246, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Tech tag */
+    .tech-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      background: rgba(99, 102, 241, 0.1);
+      color: rgba(165, 165, 210, 0.9);
+      border: 1px solid rgba(99, 102, 241, 0.12);
+      white-space: nowrap;
+    }
+
+    /* Timeline type badges */
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .type-chapter { background: rgba(59, 130, 246, 0.12); color: #93c5fd; }
+    .type-turning_point { background: rgba(236, 72, 153, 0.12); color: #f9a8d4; }
+    .type-flashback { background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
+    .type-flash_forward { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Stagger delays */
+    .reveal-delay-1 { transition-delay: 0.05s; }
+    .reveal-delay-2 { transition-delay: 0.1s; }
+    .reveal-delay-3 { transition-delay: 0.15s; }
+    .reveal-delay-4 { transition-delay: 0.2s; }
+    .reveal-delay-5 { transition-delay: 0.25s; }
+    .reveal-delay-6 { transition-delay: 0.3s; }
+
+    /* Bento grid layout */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.875rem;
+        padding: 1.5rem 1rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        padding: 1rem 0.75rem;
+      }
+    }
+
+    /* Grid spans */
+    .span-col-2 { grid-column: span 2; }
+    .span-col-3 { grid-column: span 3; }
+    .span-col-4 { grid-column: span 4; }
+    .span-row-2 { grid-row: span 2; }
+
+    @media (max-width: 1024px) {
+      .span-col-3, .span-col-4 { grid-column: span 2; }
+    }
+
+    @media (max-width: 640px) {
+      .span-col-2, .span-col-3, .span-col-4 { grid-column: span 1; }
+      .span-row-2 { grid-row: span 1; }
+    }
+
+    /* Decorative dots grid */
+    .dot-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+    }
+
+    /* Subtle card inner glow on hover */
+    .inner-glow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .inner-glow:hover::after {
+      opacity: 1;
+    }
+
+    /* Narrative text */
+    .narrative-text {
+      line-height: 1.75;
+      color: rgba(203, 213, 225, 0.85);
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(139, 92, 246, 0.7);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #242432; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2e2e3e; }
+
+    /* Top ambient glow */
+    .ambient-glow {
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 500px;
+      background: radial-gradient(ellipse, rgba(99, 102, 241, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+
+  <!-- Top bar -->
+  <nav class="relative z-10 flex items-center justify-between max-w-[1200px] mx-auto px-6 pt-6 pb-2">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-accent-purple to-accent-blue flex items-center justify-center">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+      </div>
+      <span class="text-sm font-semibold text-white/70 tracking-wide">Resume Story</span>
+    </div>
+    <span class="text-xs text-white/30 font-medium tracking-wider uppercase">Bento</span>
+  </nav>
+
+  <!-- Bento Grid -->
+  <main class="bento-grid relative z-10">
+
+    <!-- ======================== -->
+    <!-- HERO CARD (2 cols, 2 rows) -->
+    <!-- ======================== -->
+    <div class="bento-card hero-gradient inner-glow span-col-2 span-row-2 reveal flex flex-col justify-between min-h-[360px]">
+      <div class="dot-pattern"></div>
+      <div class="relative z-10">
+        <p class="section-label mb-3">{{ story.theme }}</p>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight mb-3">
+          {{ story.hero_name }}
+        </h1>
+        <p class="text-lg md:text-xl text-white/50 font-medium mb-6">{{ story.hero_title }}</p>
+      </div>
+      <div class="relative z-10">
+        {% if story.opening %}
+        <p class="narrative-text text-sm md:text-base leading-relaxed max-w-lg">
+          {{ story.opening }}
+        </p>
+        {% endif %}
+        {% if resume.summary %}
+        <p class="mt-4 text-sm text-white/40 leading-relaxed max-w-lg">
+          {{ resume.summary }}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- ======================== -->
+    <!-- STATS CARDS (4 small cards) -->
+    <!-- ======================== -->
+
+    <!-- Years of experience -->
+    {% set years_count = [] %}
+    {% for exp in resume.experience %}
+      {% if exp.period %}
+        {% set parts = exp.period.split('-') %}
+        {% if parts|length >= 2 %}
+          {% set start_yr = parts[0].strip()|int %}
+          {% set end_str = parts[1].strip() %}
+          {% if end_str.lower() == 'present' or end_str.lower() == 'now' or end_str == '' %}
+            {% set _ = years_count.append(2025 - start_yr) %}
+          {% else %}
+            {% set _ = years_count.append(end_str|int - start_yr) %}
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% set total_years = years_count|sum if years_count else 0 %}
+
+    <div class="bento-card stat-glow inner-glow reveal reveal-delay-1 flex flex-col justify-center items-center text-center">
+      <p class="stat-number text-5xl font-extrabold tracking-tight">{{ total_years if total_years > 0 else '+' }}</p>
+      <p class="text-xs text-white/40 mt-2 font-medium uppercase tracking-widest">Years</p>
+    </div>
+
+    <!-- Number of companies -->
+    <div class="bento-card stat-glow inner-glow reveal reveal-delay-2 flex flex-col justify-center items-center text-center">
+      <p class="stat-number text-5xl font-extrabold tracking-tight">{{ resume.experience|length }}</p>
+      <p class="text-xs text-white/40 mt-2 font-medium uppercase tracking-widest">Roles</p>
+    </div>
+
+    <!-- Number of skills -->
+    <div class="bento-card stat-glow inner-glow reveal reveal-delay-3 flex flex-col justify-center items-center text-center">
+      <p class="stat-number text-5xl font-extrabold tracking-tight">{{ resume.skills|length }}</p>
+      <p class="text-xs text-white/40 mt-2 font-medium uppercase tracking-widest">Skills</p>
+    </div>
+
+    <!-- Number of projects -->
+    <div class="bento-card stat-glow inner-glow reveal reveal-delay-4 flex flex-col justify-center items-center text-center">
+      <p class="stat-number text-5xl font-extrabold tracking-tight">{{ resume.projects|length }}</p>
+      <p class="text-xs text-white/40 mt-2 font-medium uppercase tracking-widest">Projects</p>
+    </div>
+
+    <!-- ======================== -->
+    <!-- SIGNATURE QUOTE CARD (wide) -->
+    <!-- ======================== -->
+    {% if story.signature_quote %}
+    <div class="bento-card quote-card inner-glow span-col-4 reveal flex flex-col items-center justify-center text-center py-10">
+      <svg class="w-8 h-8 text-accent-purple/40 mb-4" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M4.583 17.321C3.553 16.227 3 15 3 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 01-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179zm10 0C13.553 16.227 13 15 13 13.011c0-3.5 2.457-6.637 6.03-8.188l.893 1.378c-3.335 1.804-3.987 4.145-4.247 5.621.537-.278 1.24-.375 1.929-.311 1.804.167 3.226 1.648 3.226 3.489a3.5 3.5 0 01-3.5 3.5c-1.073 0-2.099-.49-2.748-1.179z"/>
+      </svg>
+      <blockquote class="text-xl md:text-2xl font-semibold text-white/90 leading-snug max-w-2xl italic">
+        {{ story.signature_quote }}
+      </blockquote>
+      <p class="mt-4 text-sm text-white/30 font-medium">— {{ resume.name }}</p>
+    </div>
+    {% endif %}
+
+    <!-- ======================== -->
+    <!-- SKILLS CARD (wide) -->
+    <!-- ======================== -->
+    {% if resume.skills %}
+    <div class="bento-card inner-glow span-col-4 reveal">
+      <p class="section-label">Tech Arsenal</p>
+      <h2 class="text-xl font-bold text-white mb-4">Skills & Technologies</h2>
+      {% if story.skills_as_story %}
+      <p class="narrative-text text-sm mb-5 max-w-2xl">{{ story.skills_as_story }}</p>
+      {% endif %}
+      <div class="flex flex-wrap gap-2">
+        {% for skill in resume.skills %}
+        <span class="skill-pill">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ======================== -->
+    <!-- TIMELINE / EXPERIENCE CARDS -->
+    <!-- ======================== -->
+    {% if story.timeline %}
+    <div class="span-col-4 reveal">
+      <p class="section-label pl-1">Career Timeline</p>
+    </div>
+    {% endif %}
+
+    {% for entry in story.timeline %}
+    <div class="bento-card inner-glow {% if entry.type == 'turning_point' %}span-col-2 span-row-2{% elif loop.index % 3 == 0 %}span-col-2{% endif %} reveal reveal-delay-{{ (loop.index % 6) + 1 }} flex flex-col">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <span class="type-badge type-{{ entry.type }}">
+            {% if entry.type == 'chapter' %}
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            {% elif entry.type == 'turning_point' %}
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            {% elif entry.type == 'flashback' %}
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            {% elif entry.type == 'flash_forward' %}
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            {% endif %}
+            {{ entry.type.replace('_', ' ') }}
+          </span>
+        </div>
+        <span class="text-xs text-white/30 font-mono">{{ entry.year }}</span>
+      </div>
+
+      <h3 class="text-lg font-bold text-white mb-1">{{ entry.title }}</h3>
+      {% if entry.period %}
+      <p class="text-xs text-white/35 mb-3 font-medium">{{ entry.period }}</p>
+      {% endif %}
+
+      {% if entry.scene %}
+      <p class="text-xs text-accent-indigo/60 mb-2 font-medium italic">{{ entry.scene }}</p>
+      {% endif %}
+
+      {% if entry.narrative %}
+      <p class="narrative-text text-sm flex-grow">{{ entry.narrative }}</p>
+      {% endif %}
+
+      {% if entry.inner_voice %}
+      <div class="mt-4 pl-3 border-l-2 border-accent-purple/30">
+        <p class="text-xs text-white/50 italic leading-relaxed">{{ entry.inner_voice }}</p>
+      </div>
+      {% endif %}
+
+      {% if entry.tech_weaved %}
+      <div class="mt-4">
+        <p class="text-xs text-white/40 italic leading-relaxed">{{ entry.tech_weaved }}</p>
+      </div>
+      {% endif %}
+
+      {% if entry.highlight_quote %}
+      <div class="mt-4 pt-3 border-t border-white/5">
+        <p class="text-sm text-white/70 italic font-medium">"{{ entry.highlight_quote }}"</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- ======================== -->
+    <!-- EXPERIENCE DETAIL CARDS -->
+    <!-- ======================== -->
+    {% if resume.experience %}
+    <div class="span-col-4 reveal mt-4">
+      <p class="section-label pl-1">Experience Details</p>
+    </div>
+    {% endif %}
+
+    {% for exp in resume.experience %}
+    <div class="bento-card inner-glow {% if loop.index0 == 0 %}span-col-2{% endif %} reveal reveal-delay-{{ (loop.index % 4) + 1 }}">
+      <div class="flex items-start justify-between mb-2">
+        <div>
+          <h3 class="text-base font-bold text-white">{{ exp.role }}</h3>
+          <p class="text-sm text-accent-blue/70 font-medium">{{ exp.company }}</p>
+        </div>
+        <span class="text-xs text-white/30 font-mono whitespace-nowrap ml-3">{{ exp.period }}</span>
+      </div>
+
+      {% if exp.highlights %}
+      <div class="mt-3">
+        {% for line in exp.highlights.split('\n') %}
+          {% if line.strip() %}
+          <p class="text-sm text-white/50 leading-relaxed mb-1">
+            {% if line.strip().startswith('-') or line.strip().startswith('*') %}
+              <span class="text-accent-purple/50 mr-1">&#x2022;</span>{{ line.strip().lstrip('-* ') }}
+            {% else %}
+              {{ line.strip() }}
+            {% endif %}
+          </p>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if exp.tech_stack %}
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {% for t in exp.tech_stack.split(',') %}
+          {% if t.strip() %}
+          <span class="tech-tag">{{ t.strip() }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- ======================== -->
+    <!-- PROJECTS CARDS -->
+    <!-- ======================== -->
+    {% if resume.projects %}
+    <div class="span-col-4 reveal mt-4">
+      <p class="section-label pl-1">Projects</p>
+    </div>
+    {% endif %}
+
+    {% for proj in resume.projects %}
+    <div class="bento-card inner-glow span-col-2 reveal reveal-delay-{{ (loop.index % 4) + 1 }}">
+      <div class="flex items-start justify-between mb-2">
+        <h3 class="text-base font-bold text-white">{{ proj.name }}</h3>
+        {% if proj.url %}
+        <a href="{{ proj.url }}" target="_blank" rel="noopener noreferrer"
+           class="text-accent-blue/60 hover:text-accent-blue transition-colors ml-2 flex-shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>
+        </a>
+        {% endif %}
+      </div>
+
+      {% if proj.role %}
+      <p class="text-xs text-accent-purple/60 font-medium mb-2">{{ proj.role }}</p>
+      {% endif %}
+
+      {% if proj.description %}
+      <p class="narrative-text text-sm mb-3">{{ proj.description }}</p>
+      {% endif %}
+
+      {% if proj.tech_stack %}
+      <div class="flex flex-wrap gap-1.5">
+        {% for t in proj.tech_stack.split(',') %}
+          {% if t.strip() %}
+          <span class="tech-tag">{{ t.strip() }}</span>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- ======================== -->
+    <!-- EDUCATION CARD -->
+    <!-- ======================== -->
+    {% if resume.education %}
+    <div class="bento-card inner-glow span-col-2 reveal">
+      <p class="section-label">Education</p>
+      <h2 class="text-lg font-bold text-white mb-4">Academic Background</h2>
+      {% if story.education_origin %}
+      <p class="narrative-text text-sm mb-4">{{ story.education_origin }}</p>
+      {% endif %}
+      <div class="space-y-4">
+        {% for edu in resume.education %}
+        <div class="{% if not loop.first %}pt-4 border-t border-white/5{% endif %}">
+          <h3 class="text-sm font-bold text-white">{{ edu.degree }}</h3>
+          <p class="text-sm text-accent-cyan/70 font-medium">{{ edu.institution }}</p>
+          <p class="text-xs text-white/30 mt-1 font-mono">{{ edu.period }}</p>
+          {% if edu.highlights %}
+          <p class="text-xs text-white/45 mt-2 leading-relaxed">{{ edu.highlights }}</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ======================== -->
+    <!-- LANGUAGES & CERTIFICATIONS -->
+    <!-- ======================== -->
+    {% if resume.languages %}
+    <div class="bento-card inner-glow reveal">
+      <p class="section-label">Languages</p>
+      <h3 class="text-base font-bold text-white mb-3">Spoken</h3>
+      <div class="space-y-2">
+        {% for lang in resume.languages %}
+        <div class="flex items-center gap-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-accent-emerald/60"></div>
+          <span class="text-sm text-white/70">{{ lang }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if resume.certifications %}
+    <div class="bento-card inner-glow {% if not resume.languages %}span-col-2{% endif %} reveal">
+      <p class="section-label">Certifications</p>
+      <h3 class="text-base font-bold text-white mb-3">Credentials</h3>
+      <div class="space-y-2">
+        {% for cert in resume.certifications %}
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-accent-amber/60 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-sm text-white/70">{{ cert }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ======================== -->
+    <!-- CLOSING CARD -->
+    <!-- ======================== -->
+    {% if story.closing %}
+    <div class="bento-card inner-glow span-col-4 reveal flex flex-col items-center justify-center text-center py-8">
+      <p class="section-label">Closing</p>
+      <p class="narrative-text text-base md:text-lg max-w-2xl leading-relaxed mt-2">{{ story.closing }}</p>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 text-center py-8">
+    <p class="text-xs text-white/20 font-medium">
+      Crafted with Resume Story &middot; Bento Style
+    </p>
+  </footer>
+
+  <!-- IntersectionObserver for scroll reveal -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      document.querySelectorAll('.reveal').forEach((el) => {
+        observer.observe(el);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张明远 // Resume Story</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --phosphor: #00ff41;
+  --phosphor-dim: #00cc33;
+  --amber: #ffb000;
+  --amber-dim: #cc8c00;
+  --bg: #0a0a0a;
+  --bg-screen: #0d1117;
+  --scanline-alpha: 0.04;
+  --glow-spread: 4px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--phosphor) var(--bg);
+}
+::-webkit-scrollbar { width: 10px; background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--phosphor-dim);
+  border: 2px solid var(--bg);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--phosphor); }
+
+body {
+  background: var(--bg);
+  color: var(--phosphor);
+  font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* --- CRT Screen Curvature --- */
+.crt-screen {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 3rem;
+  min-height: 100vh;
+  background: var(--bg-screen);
+  border-left: 3px solid #1a2a1a;
+  border-right: 3px solid #1a2a1a;
+  box-shadow:
+    inset 0 0 80px rgba(0, 255, 65, 0.03),
+    inset 0 0 20px rgba(0, 255, 65, 0.02),
+    0 0 30px rgba(0, 255, 65, 0.04);
+}
+@media (min-width: 1024px) {
+  .crt-screen {
+    border-radius: 18px / 8px;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    min-height: calc(100vh - 3rem);
+    border: 2px solid #1a2a1a;
+  }
+}
+
+/* --- Scanline Overlay --- */
+.crt-screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, var(--scanline-alpha)) 0px,
+    rgba(0, 0, 0, var(--scanline-alpha)) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* --- Subtle Flicker --- */
+.crt-screen::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+  z-index: 9998;
+  animation: flicker 0.15s infinite alternate;
+  opacity: 0;
+}
+@keyframes flicker {
+  0%   { opacity: 0; }
+  50%  { opacity: 0.008; background: var(--phosphor); }
+  100% { opacity: 0; }
+}
+
+/* --- Text Glow --- */
+.glow {
+  text-shadow:
+    0 0 var(--glow-spread) rgba(0, 255, 65, 0.5),
+    0 0 8px rgba(0, 255, 65, 0.2);
+}
+.glow-amber {
+  color: var(--amber);
+  text-shadow:
+    0 0 var(--glow-spread) rgba(255, 176, 0, 0.5),
+    0 0 8px rgba(255, 176, 0, 0.2);
+}
+
+/* --- Fonts --- */
+.font-heading { font-family: 'VT323', monospace; }
+.font-title  { font-family: 'Press Start 2P', monospace; }
+.font-body   { font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace; }
+.font-cn     { font-family: 'Noto Sans SC', 'IBM Plex Mono', sans-serif; }
+
+/* --- Terminal Prompt --- */
+.prompt {
+  color: var(--phosphor-dim);
+  user-select: none;
+  white-space: pre;
+}
+.prompt::before {
+  content: '$ ';
+  color: var(--amber);
+}
+
+/* --- Blinking Cursor --- */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--phosphor);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* --- Boot Sequence Typewriter --- */
+.boot-line {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid var(--phosphor);
+  width: 0;
+  animation: typing 1.8s steps(40, end) forwards, blink-caret 0.75s step-end infinite;
+}
+.boot-line-2 {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 2px solid transparent;
+  width: 0;
+  animation: typing2 1.4s steps(30, end) 2s forwards, blink-caret 0.75s step-end 2s infinite;
+}
+@keyframes typing  { from { width: 0; } to { width: 100%; } }
+@keyframes typing2 { from { width: 0; } to { width: 100%; } }
+@keyframes blink-caret {
+  0%, 100% { border-color: var(--phosphor); }
+  50%      { border-color: transparent; }
+}
+
+/* Fade-in for sections after boot */
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.6s ease forwards;
+}
+.fade-d1 { animation-delay: 3.6s; }
+.fade-d2 { animation-delay: 4.0s; }
+.fade-d3 { animation-delay: 4.4s; }
+.fade-d4 { animation-delay: 4.8s; }
+.fade-d5 { animation-delay: 5.2s; }
+.fade-d6 { animation-delay: 5.6s; }
+.fade-d7 { animation-delay: 6.0s; }
+.fade-d8 { animation-delay: 6.4s; }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* --- Section Dividers --- */
+.ascii-divider {
+  color: #1a3a1a;
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+}
+
+/* --- Log entry timestamp --- */
+.log-ts {
+  color: var(--phosphor-dim);
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.log-bracket { color: #2a5a2a; }
+
+/* --- File listing style --- */
+.file-perm { color: #4a7a4a; font-size: 0.85em; }
+.file-size { color: var(--phosphor-dim); font-size: 0.85em; }
+.file-name { color: var(--phosphor); }
+.file-exec { color: var(--amber); }
+
+/* --- Process listing --- */
+.proc-header { color: var(--amber); font-size: 0.85em; }
+.proc-cell   { color: var(--phosphor-dim); font-size: 0.82em; }
+
+/* --- Highlight quote block --- */
+.quote-block {
+  border-left: 3px solid var(--amber);
+  padding: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--amber);
+  font-style: italic;
+  background: rgba(255, 176, 0, 0.03);
+}
+
+/* --- Responsive --- */
+@media (max-width: 640px) {
+  .crt-screen { padding: 1rem 1rem 2rem; }
+  body { font-size: 13px; }
+  .font-title { font-size: 0.7rem !important; }
+  .boot-line, .boot-line-2 { white-space: normal; }
+  .overflow-x-auto { font-size: 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="crt-screen font-body glow">
+
+  
+  <header class="mb-8 fade-in" style="animation-delay: 0.2s; opacity: 0;">
+    <div class="text-xs mb-4" style="color: #2a5a2a;">
+BIOS v3.14.159 ... OK
+MEM CHECK: 640K ought to be enough for anybody ... OK
+LOADING RESUME_OS v2.0 ...
+    </div>
+
+    <div class="mb-2">
+      <span class="font-heading text-4xl md:text-5xl glow" style="display: inline-block;">
+        <span class="boot-line" style="display: inline-block;">张明远</span>
+      </span>
+    </div>
+
+    <div class="mb-4">
+      <span class="font-heading text-xl md:text-2xl" style="color: var(--amber); display: inline-block;">
+        <span class="boot-line-2" style="display: inline-block;">高级全栈工程师</span>
+      </span>
+    </div>
+
+    <div class="text-xs mt-6 fade-in fade-d1" style="color: #2a5a2a;">
+SESSION ESTABLISHED // 拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务...
+    </div>
+  </header>
+
+  <div class="ascii-divider fade-in fade-d1" aria-hidden="true">================================================================================================================================</div>
+
+  
+  
+  <section class="mt-8 mb-10 fade-in fade-d1">
+    <div class="prompt font-heading text-lg">cat opening.txt</div>
+    <div class="mt-3 pl-2 leading-relaxed">
+      张明远，高级全栈工程师。拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务问题，带领团队交付多个核心系统。
+    </div>
+  </section>
+  
+
+  
+  
+  <section class="mt-8 mb-10 fade-in fade-d2">
+    <div class="prompt font-heading text-lg">whoami</div>
+    <div class="mt-3 pl-2 leading-relaxed" style="color: var(--phosphor-dim);">
+      拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务问题，带领团队交付多个核心系统。
+    </div>
+  </section>
+  
+
+  <div class="ascii-divider fade-in fade-d2" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  
+  
+  <section class="mt-8 mb-10 fade-in fade-d3">
+    <div class="prompt font-heading text-lg">cat timeline.log | sort --reverse</div>
+    <div class="mt-4 space-y-8">
+      
+      <div class="pl-2">
+        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+          <span class="log-bracket">[</span><span class="log-ts">2021.03 - 至今</span><span class="log-bracket">]</span>
+          <span class="font-heading text-xl glow">高级后端工程师的岁月</span>
+          
+        </div>
+
+        
+        <div class="text-xs mb-2" style="color: #2a5a2a;">// year: 2021</div>
+        
+
+        
+        <div class="text-sm mb-2" style="color: var(--phosphor-dim); opacity: 0.7;">在字节跳动，张明远担任高级后端工程师。</div>
+        
+
+        
+        <div class="leading-relaxed mb-2">
+          主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+
+        </div>
+        
+
+        
+        <div class="quote-block">
+          <span class="text-xs font-heading" style="color: var(--amber-dim);">// inner_voice:</span><br>
+          “我在这段旅程中找到了自己的方向。”
+        </div>
+        
+
+        
+        <div class="text-sm mt-2" style="color: #4a7a4a;">
+          <span style="color: var(--phosphor-dim);">tech_weaved&gt;</span> 在这个过程中，张明远熟练掌握了Go, Kubernetes, gRPC, Redis, Kafka等技术。
+        </div>
+        
+
+        
+        <div class="quote-block mt-3 glow-amber font-heading text-lg">
+          "每一段经历都是成长的基石。"
+        </div>
+        
+      </div>
+
+      
+      <div style="color: #1a3a1a; font-size: 11px; padding-left: 2px;">--- log entry separator ---</div>
+      
+      
+      <div class="pl-2">
+        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+          <span class="log-bracket">[</span><span class="log-ts">2018.06 - 2021.02</span><span class="log-bracket">]</span>
+          <span class="font-heading text-xl glow">全栈开发工程师的岁月</span>
+          
+        </div>
+
+        
+        <div class="text-xs mb-2" style="color: #2a5a2a;">// year: 2018</div>
+        
+
+        
+        <div class="text-sm mb-2" style="color: var(--phosphor-dim); opacity: 0.7;">在阿里巴巴，张明远担任全栈开发工程师。</div>
+        
+
+        
+        <div class="leading-relaxed mb-2">
+          参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+
+        </div>
+        
+
+        
+        <div class="quote-block">
+          <span class="text-xs font-heading" style="color: var(--amber-dim);">// inner_voice:</span><br>
+          “我在这段旅程中找到了自己的方向。”
+        </div>
+        
+
+        
+        <div class="text-sm mt-2" style="color: #4a7a4a;">
+          <span style="color: var(--phosphor-dim);">tech_weaved&gt;</span> 在这个过程中，张明远熟练掌握了Java, React, MySQL, Redis, RocketMQ等技术。
+        </div>
+        
+
+        
+        <div class="quote-block mt-3 glow-amber font-heading text-lg">
+          "每一段经历都是成长的基石。"
+        </div>
+        
+      </div>
+
+      
+      <div style="color: #1a3a1a; font-size: 11px; padding-left: 2px;">--- log entry separator ---</div>
+      
+      
+      <div class="pl-2">
+        <div class="flex flex-wrap items-baseline gap-x-2 mb-1">
+          <span class="log-bracket">[</span><span class="log-ts">2016.07 - 2018.05</span><span class="log-bracket">]</span>
+          <span class="font-heading text-xl glow">初级开发工程师的岁月</span>
+          
+          <span class="text-xs px-2 py-0.5 font-heading" style="color: var(--amber); border: 1px solid var(--amber-dim); background: rgba(255,176,0,0.06);">* TURNING POINT</span>
+          
+        </div>
+
+        
+        <div class="text-xs mb-2" style="color: #2a5a2a;">// year: 2016</div>
+        
+
+        
+        <div class="text-sm mb-2" style="color: var(--phosphor-dim); opacity: 0.7;">在创业公司（智慧物流），张明远担任初级开发工程师。</div>
+        
+
+        
+        <div class="leading-relaxed mb-2">
+          作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+
+        </div>
+        
+
+        
+        <div class="quote-block">
+          <span class="text-xs font-heading" style="color: var(--amber-dim);">// inner_voice:</span><br>
+          “我在这段旅程中找到了自己的方向。”
+        </div>
+        
+
+        
+        <div class="text-sm mt-2" style="color: #4a7a4a;">
+          <span style="color: var(--phosphor-dim);">tech_weaved&gt;</span> 在这个过程中，张明远熟练掌握了Python, Django, PostgreSQL, Celery, 高德地图API等技术。
+        </div>
+        
+
+        
+        <div class="quote-block mt-3 glow-amber font-heading text-lg">
+          "每一段经历都是成长的基石。"
+        </div>
+        
+      </div>
+
+      
+      
+    </div>
+  </section>
+  
+
+  <div class="ascii-divider fade-in fade-d4" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  
+  
+  <section class="mt-8 mb-10 fade-in fade-d4">
+    <div class="prompt font-heading text-lg">ls -la skills/</div>
+
+    
+    <div class="mt-3 pl-2 mb-4 leading-relaxed" style="color: var(--phosphor-dim);">
+      在职业旅程中，张明远掌握了众多技能：Python、Go、TypeScript、Kubernetes、Docker、AWS、PostgreSQL、Redis、gRPC、React。这些技能构成了他/她的核心竞争力。
+    </div>
+    
+
+    <div class="mt-2 pl-2 font-body text-sm">
+      <div style="color: var(--phosphor-dim);">total 12</div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">6B</span>
+        <span><span class="file-exec">Python</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">2B</span>
+        <span><span class="file-name">Go</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">10B</span>
+        <span><span class="file-name">TypeScript</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">10B</span>
+        <span><span class="file-exec">Kubernetes</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">6B</span>
+        <span><span class="file-name">Docker</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">3B</span>
+        <span><span class="file-name">AWS</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">10B</span>
+        <span><span class="file-exec">PostgreSQL</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">5B</span>
+        <span><span class="file-name">Redis</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">4B</span>
+        <span><span class="file-name">gRPC</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">5B</span>
+        <span><span class="file-exec">React</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">6B</span>
+        <span><span class="file-name">Vue.js</span></span>
+      </div>
+      
+      <div class="flex gap-3">
+        <span class="file-perm">-rw-r--r--</span>
+        <span class="file-size" style="min-width: 4ch; text-align: right;">9B</span>
+        <span><span class="file-name">Terraform</span></span>
+      </div>
+      
+    </div>
+  </section>
+  
+
+  <div class="ascii-divider fade-in fade-d5" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  
+  
+  <section class="mt-8 mb-10 fade-in fade-d5">
+    <div class="prompt font-heading text-lg">uname -a</div>
+
+    
+    <div class="mt-3 pl-2 mb-4 leading-relaxed" style="color: var(--phosphor-dim);">
+      在浙江大学，张明远学习了计算机科学与技术 硕士，为未来的职业发展奠定了坚实基础。
+    </div>
+    
+
+    <div class="mt-2 pl-2 space-y-4">
+      
+      <div>
+        <div class="text-sm" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">SYSTEM:</span> 浙江大学
+        </div>
+        <div class="text-sm">
+          <span style="color: #2a5a2a;">KERNEL:</span> 计算机科学与技术 硕士
+        </div>
+        <div class="text-sm" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">UPTIME:</span> 2014.09 - 2016.06
+        </div>
+        
+        <div class="text-sm mt-1 pl-4" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">NOTES:</span> 研究方向：分布式计算，发表SCI论文2篇
+        </div>
+        
+      </div>
+      
+      <div style="color: #1a3a1a; font-size: 11px;">---</div>
+      
+      
+      <div>
+        <div class="text-sm" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">SYSTEM:</span> 华中科技大学
+        </div>
+        <div class="text-sm">
+          <span style="color: #2a5a2a;">KERNEL:</span> 软件工程 学士
+        </div>
+        <div class="text-sm" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">UPTIME:</span> 2010.09 - 2014.06
+        </div>
+        
+        <div class="text-sm mt-1 pl-4" style="color: var(--phosphor-dim);">
+          <span style="color: #2a5a2a;">NOTES:</span> GPA 3.8/4.0，校级优秀毕业生
+        </div>
+        
+      </div>
+      
+      
+    </div>
+  </section>
+  
+
+  <div class="ascii-divider fade-in fade-d6" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  
+  
+  <section class="mt-8 mb-10 fade-in fade-d6">
+    <div class="prompt font-heading text-lg">ps aux | grep projects</div>
+
+    
+    <div class="mt-3 pl-2 mb-4 leading-relaxed" style="color: var(--phosphor-dim);">
+      在这些项目中，张明远参与了CloudFlow、DataLens、SmartRouter等重要项目，每一个都书写着技术探索的传奇。
+    </div>
+    
+
+    <div class="mt-2 overflow-x-auto">
+      <table class="w-full text-sm" style="min-width: 600px;">
+        <thead>
+          <tr class="proc-header">
+            <th class="text-left pr-3 pb-2">USER</th>
+            <th class="text-left pr-3 pb-2">PID</th>
+            <th class="text-left pr-3 pb-2">COMMAND</th>
+            <th class="text-left pr-3 pb-2">ROLE</th>
+            <th class="text-left pr-3 pb-2">STACK</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="align-top">
+            <td class="pr-3 py-1 proc-cell">张明远</td>
+            <td class="pr-3 py-1 proc-cell">1000</td>
+            <td class="pr-3 py-1">
+              <span class="file-name">CloudFlow</span>
+              
+              <br><a href="https://github.com/example/cloudflow" class="text-xs underline" style="color: var(--amber-dim);" target="_blank" rel="noopener">https://github.com/example/cloudflow</a>
+              
+            </td>
+            <td class="pr-3 py-1 proc-cell" style="max-width: 180px;">
+              核心维护者
+              
+              <br><span style="color: #2a5a2a;">开源的云原生工作流引擎，支持DAG调度和动态扩缩容</span>
+              
+            </td>
+            <td class="pr-3 py-1 proc-cell">
+              
+              <span class="inline-block mr-1">Go</span><span class="inline-block mr-1">Kubernetes Operator</span><span class="inline-block mr-1">Argo Workflows</span>
+              
+            </td>
+          </tr>
+          
+          <tr class="align-top">
+            <td class="pr-3 py-1 proc-cell">张明远</td>
+            <td class="pr-3 py-1 proc-cell">1001</td>
+            <td class="pr-3 py-1">
+              <span class="file-name">DataLens</span>
+              
+              <br><a href="https://github.com/example/datalens" class="text-xs underline" style="color: var(--amber-dim);" target="_blank" rel="noopener">https://github.com/example/datalens</a>
+              
+            </td>
+            <td class="pr-3 py-1 proc-cell" style="max-width: 180px;">
+              技术负责人
+              
+              <br><span style="color: #2a5a2a;">实时数据可视化平台，支持多种数据源接入和自定义仪表盘</span>
+              
+            </td>
+            <td class="pr-3 py-1 proc-cell">
+              
+              <span class="inline-block mr-1">TypeScript</span><span class="inline-block mr-1">React</span><span class="inline-block mr-1">D3.js</span><span class="inline-block mr-1">ClickHouse</span>
+              
+            </td>
+          </tr>
+          
+          <tr class="align-top">
+            <td class="pr-3 py-1 proc-cell">张明远</td>
+            <td class="pr-3 py-1 proc-cell">1002</td>
+            <td class="pr-3 py-1">
+              <span class="file-name">SmartRouter</span>
+              
+            </td>
+            <td class="pr-3 py-1 proc-cell" style="max-width: 180px;">
+              算法开发
+              
+              <br><span style="color: #2a5a2a;">基于机器学习的智能路由优化系统</span>
+              
+            </td>
+            <td class="pr-3 py-1 proc-cell">
+              
+              <span class="inline-block mr-1">Python</span><span class="inline-block mr-1">scikit-learn</span><span class="inline-block mr-1">FastAPI</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+
+  
+  
+  <div class="ascii-divider fade-in fade-d7" aria-hidden="true">- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+
+  <section class="mt-8 mb-10 fade-in fade-d7">
+    
+    <div class="prompt font-heading text-lg">locale --list</div>
+    <div class="mt-2 pl-2 text-sm space-y-1">
+      
+      <div><span style="color: #2a5a2a;">LOCALE[0]=</span>中文（母语）</div>
+      
+      <div><span style="color: #2a5a2a;">LOCALE[1]=</span>英文（流利，CET-6 580）</div>
+      
+    </div>
+    
+
+    
+    <div class="prompt font-heading text-lg mt-6">cat /etc/certificates.conf</div>
+    <div class="mt-2 pl-2 text-sm space-y-1">
+      
+      <div><span style="color: var(--amber-dim);">[SIGNED]</span> AWS Solutions Architect Professional</div>
+      
+      <div><span style="color: var(--amber-dim);">[SIGNED]</span> CKA (Certified Kubernetes Administrator)</div>
+      
+      <div><span style="color: var(--amber-dim);">[SIGNED]</span> 系统架构设计师（软考高级）</div>
+      
+    </div>
+    
+  </section>
+  
+
+  <div class="ascii-divider fade-in fade-d8" aria-hidden="true">================================================================================================================================</div>
+
+  
+  
+  <section class="mt-8 mb-6 fade-in fade-d8">
+    <div class="prompt font-heading text-lg">cat farewell.txt</div>
+    <div class="mt-3 pl-2 leading-relaxed">
+      张明远的故事还在继续，未来充满无限可能。
+    </div>
+  </section>
+  
+
+  
+  
+  <section class="mt-6 mb-10 fade-in fade-d8">
+    <div class="quote-block glow-amber font-heading text-xl pl-4 py-3">
+      "每一段经历都是通往未来的阶梯。"
+    </div>
+  </section>
+  
+
+  
+  <footer class="mt-10 pt-6 fade-in fade-d8" style="border-top: 1px solid #1a3a1a;">
+    <div class="text-xs" style="color: #2a5a2a;">
+      <div class="mb-2">
+<span style="color: var(--phosphor-dim);">PROCESS COMPLETE</span> // exit code 0
+      </div>
+      <div class="mb-2">
+Generated by <span style="color: var(--amber-dim);">Resume Story</span> | style=<span style="color: var(--amber);">retro-terminal</span>
+      </div>
+      <div class="prompt font-heading text-base" style="margin-top: 1rem;">
+        <span style="color: var(--phosphor);"></span><span class="cursor"></span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+
+<script type="application/ld+json">
+{"certifications": ["AWS Solutions Architect Professional", "CKA (Certified Kubernetes Administrator)", "\u7cfb\u7edf\u67b6\u6784\u8bbe\u8ba1\u5e08\uff08\u8f6f\u8003\u9ad8\u7ea7\uff09"], "education": [{"degree": "\u8ba1\u7b97\u673a\u79d1\u5b66\u4e0e\u6280\u672f \u7855\u58eb", "highlights": "\u7814\u7a76\u65b9\u5411\uff1a\u5206\u5e03\u5f0f\u8ba1\u7b97\uff0c\u53d1\u8868SCI\u8bba\u65872\u7bc7", "institution": "\u6d59\u6c5f\u5927\u5b66", "period": "2014.09 - 2016.06"}, {"degree": "\u8f6f\u4ef6\u5de5\u7a0b \u5b66\u58eb", "highlights": "GPA 3.8/4.0\uff0c\u6821\u7ea7\u4f18\u79c0\u6bd5\u4e1a\u751f", "institution": "\u534e\u4e2d\u79d1\u6280\u5927\u5b66", "period": "2010.09 - 2014.06"}], "experience": [{"company": "\u5b57\u8282\u8df3\u52a8", "highlights": "\u4e3b\u5bfc\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u4e86\u65b0\u4e00\u4ee3\u5185\u5bb9\u5206\u53d1\u7cfb\u7edf\u7684\u6838\u5fc3\u5fae\u670d\u52a1\u67b6\u6784\uff0c\n\u652f\u6491\u65e5\u574710\u4ebf+\u8bf7\u6c42\u91cf\u3002\u5f15\u5165 gRPC + Protobuf \u66ff\u4ee3\u539f\u6709 REST API\uff0c\n\u7cfb\u7edf\u541e\u5410\u91cf\u63d0\u534740%\uff0cP99\u5ef6\u8fdf\u964d\u4f4e\u81f350ms\u4ee5\u4e0b\u3002\n\u5e26\u98865\u4eba\u56e2\u961f\u5b8c\u6210\u670d\u52a1\u7f51\u683c(Service Mesh)\u7684\u843d\u5730\u5b9e\u65bd\u3002\n", "period": "2021.03 - \u81f3\u4eca", "role": "\u9ad8\u7ea7\u540e\u7aef\u5de5\u7a0b\u5e08", "tech_stack": "Go, Kubernetes, gRPC, Redis, Kafka"}, {"company": "\u963f\u91cc\u5df4\u5df4", "highlights": "\u53c2\u4e0e\u7535\u5546\u5e73\u53f0\u6838\u5fc3\u4ea4\u6613\u94fe\u8def\u4f18\u5316\uff0c\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u4e86\u9ad8\u5e76\u53d1\u79d2\u6740\u7cfb\u7edf\uff0c\n\u5cf0\u503cQPS\u8fbe\u523050\u4e07\u3002\u5f00\u53d1\u8fd0\u8425\u540e\u53f0\u7ba1\u7406\u7cfb\u7edf\uff0c\u63d0\u5347\u8fd0\u8425\u6548\u738730%\u3002\n\u63a8\u52a8\u524d\u7aef\u6280\u672f\u6808\u4ecejQuery\u8fc1\u79fb\u5230React\uff0c\u7ec4\u4ef6\u5316\u7387\u63d0\u5347\u81f385%\u3002\n", "period": "2018.06 - 2021.02", "role": "\u5168\u6808\u5f00\u53d1\u5de5\u7a0b\u5e08", "tech_stack": "Java, React, MySQL, Redis, RocketMQ"}, {"company": "\u521b\u4e1a\u516c\u53f8\uff08\u667a\u6167\u7269\u6d41\uff09", "highlights": "\u4f5c\u4e3a\u521b\u59cb\u56e2\u961f\u6210\u5458\uff0c\u4ece\u96f6\u642d\u5efa\u7269\u6d41\u8c03\u5ea6\u5e73\u53f0\u7684\u540e\u7aef\u7cfb\u7edf\u3002\n\u5b9e\u73b0\u8def\u5f84\u4f18\u5316\u7b97\u6cd5\uff0c\u914d\u9001\u6548\u7387\u63d0\u534725%\u3002\n\u72ec\u7acb\u5b8c\u6210\u79fb\u52a8\u7aefAPI\u5f00\u53d1\u548c\u7b2c\u4e09\u65b9\u652f\u4ed8\u5bf9\u63a5\u3002\n", "period": "2016.07 - 2018.05", "role": "\u521d\u7ea7\u5f00\u53d1\u5de5\u7a0b\u5e08", "tech_stack": "Python, Django, PostgreSQL, Celery, \u9ad8\u5fb7\u5730\u56feAPI"}], "languages": ["\u4e2d\u6587\uff08\u6bcd\u8bed\uff09", "\u82f1\u6587\uff08\u6d41\u5229\uff0cCET-6 580\uff09"], "name": "\u5f20\u660e\u8fdc", "projects": [{"description": "\u5f00\u6e90\u7684\u4e91\u539f\u751f\u5de5\u4f5c\u6d41\u5f15\u64ce\uff0c\u652f\u6301DAG\u8c03\u5ea6\u548c\u52a8\u6001\u6269\u7f29\u5bb9", "name": "CloudFlow", "role": "\u6838\u5fc3\u7ef4\u62a4\u8005", "tech_stack": "Go, Kubernetes Operator, Argo Workflows", "url": "https://github.com/example/cloudflow"}, {"description": "\u5b9e\u65f6\u6570\u636e\u53ef\u89c6\u5316\u5e73\u53f0\uff0c\u652f\u6301\u591a\u79cd\u6570\u636e\u6e90\u63a5\u5165\u548c\u81ea\u5b9a\u4e49\u4eea\u8868\u76d8", "name": "DataLens", "role": "\u6280\u672f\u8d1f\u8d23\u4eba", "tech_stack": "TypeScript, React, D3.js, ClickHouse", "url": "https://github.com/example/datalens"}, {"description": "\u57fa\u4e8e\u673a\u5668\u5b66\u4e60\u7684\u667a\u80fd\u8def\u7531\u4f18\u5316\u7cfb\u7edf", "name": "SmartRouter", "role": "\u7b97\u6cd5\u5f00\u53d1", "tech_stack": "Python, scikit-learn, FastAPI", "url": ""}], "raw_text": "name: \u5f20\u660e\u8fdc\ntitle: \u9ad8\u7ea7\u5168\u6808\u5de5\u7a0b\u5e08\nsummary: \u62e5\u67098\u5e74\u8f6f\u4ef6\u5f00\u53d1\u7ecf\u9a8c\u7684\u5168\u6808\u5de5\u7a0b\u5e08\uff0c\u4e13\u6ce8\u4e8e\u5206\u5e03\u5f0f\u7cfb\u7edf\u67b6\u6784\u8bbe\u8ba1\u548c\u4e91\u539f\u751f\u5e94\u7528\u5f00\u53d1\u3002\u70ed\u8877\u4e8e\u7528\u6280\u672f\u89e3\u51b3\u590d\u6742\u4e1a\u52a1\u95ee\u9898\uff0c\u5e26\u9886\u56e2\u961f\u4ea4\u4ed8\u591a\u4e2a\u6838\u5fc3\u7cfb\u7edf\u3002\n\nskills:\n  - Python\n  - Go\n  - TypeScript\n  - Kubernetes\n  - Docker\n  - AWS\n  - PostgreSQL\n  - Redis\n  - gRPC\n  - React\n  - Vue.js\n  - Terraform\n\nexperience:\n  - company: \u5b57\u8282\u8df3\u52a8\n    role: \u9ad8\u7ea7\u540e\u7aef\u5de5\u7a0b\u5e08\n    period: 2021.03 - \u81f3\u4eca\n    highlights: |\n      \u4e3b\u5bfc\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u4e86\u65b0\u4e00\u4ee3\u5185\u5bb9\u5206\u53d1\u7cfb\u7edf\u7684\u6838\u5fc3\u5fae\u670d\u52a1\u67b6\u6784\uff0c\n      \u652f\u6491\u65e5\u574710\u4ebf+\u8bf7\u6c42\u91cf\u3002\u5f15\u5165 gRPC + Protobuf \u66ff\u4ee3\u539f\u6709 REST API\uff0c\n      \u7cfb\u7edf\u541e\u5410\u91cf\u63d0\u534740%\uff0cP99\u5ef6\u8fdf\u964d\u4f4e\u81f350ms\u4ee5\u4e0b\u3002\n      \u5e26\u98865\u4eba\u56e2\u961f\u5b8c\u6210\u670d\u52a1\u7f51\u683c(Service Mesh)\u7684\u843d\u5730\u5b9e\u65bd\u3002\n    tech_stack: Go, Kubernetes, gRPC, Redis, Kafka\n\n  - company: \u963f\u91cc\u5df4\u5df4\n    role: \u5168\u6808\u5f00\u53d1\u5de5\u7a0b\u5e08\n    period: 2018.06 - 2021.02\n    highlights: |\n      \u53c2\u4e0e\u7535\u5546\u5e73\u53f0\u6838\u5fc3\u4ea4\u6613\u94fe\u8def\u4f18\u5316\uff0c\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u4e86\u9ad8\u5e76\u53d1\u79d2\u6740\u7cfb\u7edf\uff0c\n      \u5cf0\u503cQPS\u8fbe\u523050\u4e07\u3002\u5f00\u53d1\u8fd0\u8425\u540e\u53f0\u7ba1\u7406\u7cfb\u7edf\uff0c\u63d0\u5347\u8fd0\u8425\u6548\u738730%\u3002\n      \u63a8\u52a8\u524d\u7aef\u6280\u672f\u6808\u4ecejQuery\u8fc1\u79fb\u5230React\uff0c\u7ec4\u4ef6\u5316\u7387\u63d0\u5347\u81f385%\u3002\n    tech_stack: Java, React, MySQL, Redis, RocketMQ\n\n  - company: \u521b\u4e1a\u516c\u53f8\uff08\u667a\u6167\u7269\u6d41\uff09\n    role: \u521d\u7ea7\u5f00\u53d1\u5de5\u7a0b\u5e08\n    period: 2016.07 - 2018.05\n    highlights: |\n      \u4f5c\u4e3a\u521b\u59cb\u56e2\u961f\u6210\u5458\uff0c\u4ece\u96f6\u642d\u5efa\u7269\u6d41\u8c03\u5ea6\u5e73\u53f0\u7684\u540e\u7aef\u7cfb\u7edf\u3002\n      \u5b9e\u73b0\u8def\u5f84\u4f18\u5316\u7b97\u6cd5\uff0c\u914d\u9001\u6548\u7387\u63d0\u534725%\u3002\n      \u72ec\u7acb\u5b8c\u6210\u79fb\u52a8\u7aefAPI\u5f00\u53d1\u548c\u7b2c\u4e09\u65b9\u652f\u4ed8\u5bf9\u63a5\u3002\n    tech_stack: Python, Django, PostgreSQL, Celery, \u9ad8\u5fb7\u5730\u56feAPI\n\neducation:\n  - institution: \u6d59\u6c5f\u5927\u5b66\n    degree: \u8ba1\u7b97\u673a\u79d1\u5b66\u4e0e\u6280\u672f \u7855\u58eb\n    period: 2014.09 - 2016.06\n    highlights: \u7814\u7a76\u65b9\u5411\uff1a\u5206\u5e03\u5f0f\u8ba1\u7b97\uff0c\u53d1\u8868SCI\u8bba\u65872\u7bc7\n\n  - institution: \u534e\u4e2d\u79d1\u6280\u5927\u5b66\n    degree: \u8f6f\u4ef6\u5de5\u7a0b \u5b66\u58eb\n    period: 2010.09 - 2014.06\n    highlights: GPA 3.8/4.0\uff0c\u6821\u7ea7\u4f18\u79c0\u6bd5\u4e1a\u751f\n\nprojects:\n  - name: CloudFlow\n    description: \u5f00\u6e90\u7684\u4e91\u539f\u751f\u5de5\u4f5c\u6d41\u5f15\u64ce\uff0c\u652f\u6301DAG\u8c03\u5ea6\u548c\u52a8\u6001\u6269\u7f29\u5bb9\n    role: \u6838\u5fc3\u7ef4\u62a4\u8005\n    tech_stack: Go, Kubernetes Operator, Argo Workflows\n    url: https://github.com/example/cloudflow\n\n  - name: DataLens\n    description: \u5b9e\u65f6\u6570\u636e\u53ef\u89c6\u5316\u5e73\u53f0\uff0c\u652f\u6301\u591a\u79cd\u6570\u636e\u6e90\u63a5\u5165\u548c\u81ea\u5b9a\u4e49\u4eea\u8868\u76d8\n    role: \u6280\u672f\u8d1f\u8d23\u4eba\n    tech_stack: TypeScript, React, D3.js, ClickHouse\n    url: https://github.com/example/datalens\n\n  - name: SmartRouter\n    description: \u57fa\u4e8e\u673a\u5668\u5b66\u4e60\u7684\u667a\u80fd\u8def\u7531\u4f18\u5316\u7cfb\u7edf\n    role: \u7b97\u6cd5\u5f00\u53d1\n    tech_stack: Python, scikit-learn, FastAPI\n    url: \"\"\n\nlanguages:\n  - \u4e2d\u6587\uff08\u6bcd\u8bed\uff09\n  - \u82f1\u6587\uff08\u6d41\u5229\uff0cCET-6 580\uff09\n\ncertifications:\n  - AWS Solutions Architect Professional\n  - CKA (Certified Kubernetes Administrator)\n  - \u7cfb\u7edf\u67b6\u6784\u8bbe\u8ba1\u5e08\uff08\u8f6f\u8003\u9ad8\u7ea7\uff09\n", "skills": ["Python", "Go", "TypeScript", "Kubernetes", "Docker", "AWS", "PostgreSQL", "Redis", "gRPC", "React", "Vue.js", "Terraform"], "summary": "\u62e5\u67098\u5e74\u8f6f\u4ef6\u5f00\u53d1\u7ecf\u9a8c\u7684\u5168\u6808\u5de5\u7a0b\u5e08\uff0c\u4e13\u6ce8\u4e8e\u5206\u5e03\u5f0f\u7cfb\u7edf\u67b6\u6784\u8bbe\u8ba1\u548c\u4e91\u539f\u751f\u5e94\u7528\u5f00\u53d1\u3002\u70ed\u8877\u4e8e\u7528\u6280\u672f\u89e3\u51b3\u590d\u6742\u4e1a\u52a1\u95ee\u9898\uff0c\u5e26\u9886\u56e2\u961f\u4ea4\u4ed8\u591a\u4e2a\u6838\u5fc3\u7cfb\u7edf\u3002", "title": "\u9ad8\u7ea7\u5168\u6808\u5de5\u7a0b\u5e08"}
+</script>
+
+</body>
+</html>

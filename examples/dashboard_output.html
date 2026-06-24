@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>张明远 - Career Dashboard | Resume Story</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+            chinese: ['Noto Sans SC', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#b9dffd',
+              300: '#7cc4fc',
+              400: '#36a5f8',
+              500: '#0c8ae9',
+              600: '#006dc7',
+              700: '#0157a2',
+              800: '#064a86',
+              900: '#0b3e6f',
+              950: '#07274a',
+            },
+            surface: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 50%, #f0f0f7 100%);
+      min-height: 100vh;
+    }
+    .font-chinese { font-family: 'Noto Sans SC', 'Inter', sans-serif; }
+
+    /* Card base */
+    .dash-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      border-radius: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .dash-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(7, 39, 74, 0.08), 0 4px 12px rgba(7, 39, 74, 0.04);
+      border-color: rgba(12, 138, 233, 0.2);
+    }
+
+    /* Metric cards */
+    .metric-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.6);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
+      border-radius: 16px 16px 0 0;
+    }
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 48px rgba(7, 39, 74, 0.1);
+    }
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Expandable cards */
+    .expand-card { cursor: pointer; }
+    .expand-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .expand-card.expanded .expand-content {
+      max-height: 1200px;
+      opacity: 1;
+    }
+    .expand-chevron {
+      transition: transform 0.3s ease;
+    }
+    .expand-card.expanded .expand-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Quote blocks */
+    .story-quote {
+      position: relative;
+      padding: 1.5rem 2rem;
+      background: linear-gradient(135deg, rgba(12, 138, 233, 0.04), rgba(12, 138, 233, 0.02));
+      border-left: 4px solid;
+      border-image: linear-gradient(180deg, #0c8ae9, #064a86) 1;
+      border-radius: 0 12px 12px 0;
+    }
+    .story-quote::before {
+      content: '\201C';
+      position: absolute;
+      top: -0.25rem;
+      left: 0.75rem;
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: rgba(12, 138, 233, 0.12);
+      line-height: 1;
+      font-family: Georgia, serif;
+    }
+
+    /* Skill badges */
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.375rem 0.875rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      background: linear-gradient(135deg, rgba(12, 138, 233, 0.08), rgba(12, 138, 233, 0.04));
+      color: #064a86;
+      border: 1px solid rgba(12, 138, 233, 0.15);
+      transition: all 0.2s ease;
+    }
+    .skill-badge:hover {
+      background: linear-gradient(135deg, rgba(12, 138, 233, 0.15), rgba(12, 138, 233, 0.08));
+      transform: scale(1.05);
+    }
+
+    /* Timeline connector */
+    .timeline-line {
+      position: absolute;
+      left: 1.25rem;
+      top: 3rem;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, #0c8ae9, rgba(12, 138, 233, 0.1));
+    }
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0c8ae9;
+      border: 3px solid #e0effe;
+      position: absolute;
+      left: calc(1.25rem - 5px);
+      top: 1.75rem;
+      z-index: 1;
+    }
+    .timeline-dot.turning_point {
+      background: #f59e0b;
+      border-color: #fef3c7;
+    }
+
+    /* Section headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .section-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(12, 138, 233, 0.3), transparent);
+    }
+    .section-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      flex-shrink: 0;
+    }
+
+    /* Chart containers */
+    .chart-container {
+      width: 100%;
+      min-height: 380px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(12, 138, 233, 0.2);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(12, 138, 233, 0.4); }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .dash-card, .metric-card {
+        backdrop-filter: none;
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      .dash-card:hover, .metric-card:hover {
+        transform: none;
+        box-shadow: none;
+      }
+      .expand-content {
+        max-height: none !important;
+        opacity: 1 !important;
+      }
+      .no-print { display: none !important; }
+      .metric-card::before {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .skill-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      @page {
+        margin: 1.5cm;
+        size: A4;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeInUp 0.6s ease-out forwards;
+      opacity: 0;
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+  </style>
+</head>
+<body class="text-gray-800 antialiased">
+
+  
+  <header class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800"></div>
+    <div class="absolute inset-0 opacity-10">
+      <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)"/>
+      </svg>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+        <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-3xl font-bold text-white shadow-lg">
+          张
+        </div>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              张明远
+            </h1>
+            
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-400/20 text-brand-200 border border-brand-400/30">
+              高级全栈工程师
+            </span>
+            
+          </div>
+          <p class="text-brand-200 text-lg font-medium mb-1">高级全栈工程师</p>
+          
+          <p class="text-brand-300/80 text-sm italic">"拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务..."</p>
+          
+        </div>
+        <div class="no-print flex gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors border border-white/10">
+            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    
+    
+    <section class="animate-in delay-1">
+      <div class="story-quote">
+        <p class="text-gray-700 leading-relaxed text-base">张明远，高级全栈工程师。拥有8年软件开发经验的全栈工程师，专注于分布式系统架构设计和云原生应用开发。热衷于用技术解决复杂业务问题，带领团队交付多个核心系统。</p>
+      </div>
+    </section>
+    
+
+    
+    <section class="animate-in delay-2">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        
+        
+        
+          
+            
+              
+              
+                
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+              
+              
+                
+                
+                  
+                
+              
+            
+          
+            
+              
+              
+                
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+              
+              
+                
+                
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                
+              
+            
+          
+            
+              
+              
+                
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+                  
+                
+                  
+                    
+                  
+                
+                  
+                    
+                  
+                
+              
+              
+                
+                
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                  
+                    
+                      
+                    
+                  
+                    
+                      
+                    
+                  
+                
+              
+            
+          
+        
+        
+
+        <div class="metric-card" style="--accent-from: #0c8ae9; --accent-to: #0157a2;">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Years of Experience</p>
+          <p class="metric-value">9+</p>
+          <p class="text-xs text-gray-400 mt-1">
+            
+              2016 &ndash; 2025
+            
+          </p>
+        </div>
+
+        
+        
+        <div class="metric-card" style="--accent-from: #8b5cf6; --accent-to: #6d28d9;">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Companies</p>
+          <p class="metric-value">3</p>
+          <p class="text-xs text-gray-400 mt-1">Organizations</p>
+        </div>
+
+        
+        
+        <div class="metric-card" style="--accent-from: #10b981; --accent-to: #059669;">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Projects</p>
+          <p class="metric-value">3</p>
+          <p class="text-xs text-gray-400 mt-1">Delivered</p>
+        </div>
+
+        
+        
+        <div class="metric-card" style="--accent-from: #f59e0b; --accent-to: #d97706;">
+          <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Skills</p>
+          <p class="metric-value">12</p>
+          <p class="text-xs text-gray-400 mt-1">Core competencies</p>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="animate-in delay-3">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <div class="dash-card p-6">
+          <div class="section-header">
+            <div class="section-icon bg-brand-50 text-brand-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800">Skills Radar</h2>
+          </div>
+          <div id="radarChart" class="chart-container"></div>
+        </div>
+
+        
+        <div class="dash-card p-6">
+          <div class="section-header">
+            <div class="section-icon bg-purple-50 text-purple-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800">Career Progression</h2>
+          </div>
+          <div id="timelineChart" class="chart-container"></div>
+        </div>
+      </div>
+    </section>
+
+    
+    
+    <section class="animate-in delay-3">
+      <div class="story-quote">
+        <p class="text-gray-700 leading-relaxed text-base">在职业旅程中，张明远掌握了众多技能：Python、Go、TypeScript、Kubernetes、Docker、AWS、PostgreSQL、Redis、gRPC、React。这些技能构成了他/她的核心竞争力。</p>
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-4">
+      <div class="section-header">
+        <div class="section-icon bg-brand-50 text-brand-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-800">Professional Experience</h2>
+      </div>
+
+      <div class="space-y-4">
+        
+        <div class="dash-card expand-card relative" onclick="this.classList.toggle('expanded')">
+          <div class="p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <h3 class="text-lg font-bold text-gray-900">高级后端工程师</h3>
+                  
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
+                    2021.03 - 至今
+                  </span>
+                  
+                </div>
+                <p class="text-brand-600 font-semibold text-sm mb-2">字节跳动</p>
+
+                
+                
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                
+
+                
+                <p class="text-xs text-gray-400 mt-1">Click to collapse details</p>
+                
+              </div>
+              <div class="flex-shrink-0 no-print">
+                <svg class="w-5 h-5 text-gray-400 expand-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="expand-content">
+            <div class="px-5 sm:px-6 pb-5 sm:pb-6 border-t border-gray-100 pt-4">
+              
+              
+                
+                  
+                
+                  
+                
+                  
+                
+              
+
+              
+              <div class="mb-4">
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Key Highlights</h4>
+                <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+</p>
+              </div>
+              
+
+              
+              <div>
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Tech Stack</h4>
+                <div class="flex flex-wrap gap-1.5">
+                  
+                    
+                    <span class="skill-badge text-xs">Go</span>
+                    
+                    <span class="skill-badge text-xs">Kubernetes</span>
+                    
+                    <span class="skill-badge text-xs">gRPC</span>
+                    
+                    <span class="skill-badge text-xs">Redis</span>
+                    
+                    <span class="skill-badge text-xs">Kafka</span>
+                    
+                  
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          
+        </div>
+        
+        <div class="dash-card expand-card relative" onclick="this.classList.toggle('expanded')">
+          <div class="p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <h3 class="text-lg font-bold text-gray-900">全栈开发工程师</h3>
+                  
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
+                    2018.06 - 2021.02
+                  </span>
+                  
+                </div>
+                <p class="text-brand-600 font-semibold text-sm mb-2">阿里巴巴</p>
+
+                
+                
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                
+
+                
+                <p class="text-xs text-gray-400 mt-1">Click to expand details</p>
+                
+              </div>
+              <div class="flex-shrink-0 no-print">
+                <svg class="w-5 h-5 text-gray-400 expand-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="expand-content">
+            <div class="px-5 sm:px-6 pb-5 sm:pb-6 border-t border-gray-100 pt-4">
+              
+              
+                
+                  
+                
+                  
+                
+                  
+                
+              
+
+              
+              <div class="mb-4">
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Key Highlights</h4>
+                <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+</p>
+              </div>
+              
+
+              
+              <div>
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Tech Stack</h4>
+                <div class="flex flex-wrap gap-1.5">
+                  
+                    
+                    <span class="skill-badge text-xs">Java</span>
+                    
+                    <span class="skill-badge text-xs">React</span>
+                    
+                    <span class="skill-badge text-xs">MySQL</span>
+                    
+                    <span class="skill-badge text-xs">Redis</span>
+                    
+                    <span class="skill-badge text-xs">RocketMQ</span>
+                    
+                  
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          
+        </div>
+        
+        <div class="dash-card expand-card relative" onclick="this.classList.toggle('expanded')">
+          <div class="p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <h3 class="text-lg font-bold text-gray-900">初级开发工程师</h3>
+                  
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-100">
+                    2016.07 - 2018.05
+                  </span>
+                  
+                </div>
+                <p class="text-brand-600 font-semibold text-sm mb-2">创业公司（智慧物流）</p>
+
+                
+                
+                  
+                    
+                  
+                    
+                  
+                    
+                  
+                
+
+                
+                <p class="text-xs text-gray-400 mt-1">Click to expand details</p>
+                
+              </div>
+              <div class="flex-shrink-0 no-print">
+                <svg class="w-5 h-5 text-gray-400 expand-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="expand-content">
+            <div class="px-5 sm:px-6 pb-5 sm:pb-6 border-t border-gray-100 pt-4">
+              
+              
+                
+                  
+                
+                  
+                
+                  
+                
+              
+
+              
+              <div class="mb-4">
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Key Highlights</h4>
+                <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-line">作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+</p>
+              </div>
+              
+
+              
+              <div>
+                <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Tech Stack</h4>
+                <div class="flex flex-wrap gap-1.5">
+                  
+                    
+                    <span class="skill-badge text-xs">Python</span>
+                    
+                    <span class="skill-badge text-xs">Django</span>
+                    
+                    <span class="skill-badge text-xs">PostgreSQL</span>
+                    
+                    <span class="skill-badge text-xs">Celery</span>
+                    
+                    <span class="skill-badge text-xs">高德地图API</span>
+                    
+                  
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-4">
+      <div class="dash-card p-6">
+        <div class="section-header">
+          <div class="section-icon bg-amber-50 text-amber-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h2 class="text-xl font-bold text-gray-800">Core Skills</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          
+          <span class="skill-badge">Python</span>
+          
+          <span class="skill-badge">Go</span>
+          
+          <span class="skill-badge">TypeScript</span>
+          
+          <span class="skill-badge">Kubernetes</span>
+          
+          <span class="skill-badge">Docker</span>
+          
+          <span class="skill-badge">AWS</span>
+          
+          <span class="skill-badge">PostgreSQL</span>
+          
+          <span class="skill-badge">Redis</span>
+          
+          <span class="skill-badge">gRPC</span>
+          
+          <span class="skill-badge">React</span>
+          
+          <span class="skill-badge">Vue.js</span>
+          
+          <span class="skill-badge">Terraform</span>
+          
+        </div>
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-5">
+      <div class="section-header">
+        <div class="section-icon bg-emerald-50 text-emerald-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-800">Projects</h2>
+      </div>
+
+      
+      
+      <div class="story-quote mb-6">
+        <p class="text-gray-700 leading-relaxed text-sm">在这些项目中，张明远参与了CloudFlow、DataLens、SmartRouter等重要项目，每一个都书写着技术探索的传奇。</p>
+      </div>
+      
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        
+        <div class="dash-card p-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-gray-900">CloudFlow</h3>
+            
+            <a href="https://github.com/example/cloudflow" target="_blank" rel="noopener" class="text-brand-500 hover:text-brand-700 transition-colors flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+            
+          </div>
+          
+          <p class="text-xs font-semibold text-brand-600 mb-2">核心维护者</p>
+          
+          
+          <p class="text-sm text-gray-600 leading-relaxed mb-3 flex-1">开源的云原生工作流引擎，支持DAG调度和动态扩缩容</p>
+          
+          
+          <div class="flex flex-wrap gap-1 mt-auto pt-3 border-t border-gray-100">
+            
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">Go</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">Kubernetes Operator</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">Argo Workflows</span>
+              
+            
+          </div>
+          
+        </div>
+        
+        <div class="dash-card p-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-gray-900">DataLens</h3>
+            
+            <a href="https://github.com/example/datalens" target="_blank" rel="noopener" class="text-brand-500 hover:text-brand-700 transition-colors flex-shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            </a>
+            
+          </div>
+          
+          <p class="text-xs font-semibold text-brand-600 mb-2">技术负责人</p>
+          
+          
+          <p class="text-sm text-gray-600 leading-relaxed mb-3 flex-1">实时数据可视化平台，支持多种数据源接入和自定义仪表盘</p>
+          
+          
+          <div class="flex flex-wrap gap-1 mt-auto pt-3 border-t border-gray-100">
+            
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">TypeScript</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">React</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">D3.js</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">ClickHouse</span>
+              
+            
+          </div>
+          
+        </div>
+        
+        <div class="dash-card p-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-gray-900">SmartRouter</h3>
+            
+          </div>
+          
+          <p class="text-xs font-semibold text-brand-600 mb-2">算法开发</p>
+          
+          
+          <p class="text-sm text-gray-600 leading-relaxed mb-3 flex-1">基于机器学习的智能路由优化系统</p>
+          
+          
+          <div class="flex flex-wrap gap-1 mt-auto pt-3 border-t border-gray-100">
+            
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">Python</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">scikit-learn</span>
+              
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">FastAPI</span>
+              
+            
+          </div>
+          
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-5">
+      <div class="section-header">
+        <div class="section-icon bg-indigo-50 text-indigo-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-800">Education</h2>
+      </div>
+
+      
+      
+      <div class="story-quote mb-6">
+        <p class="text-gray-700 leading-relaxed text-sm">在浙江大学，张明远学习了计算机科学与技术 硕士，为未来的职业发展奠定了坚实基础。</p>
+      </div>
+      
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <div class="dash-card p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-bold text-gray-900">浙江大学</h3>
+              <p class="text-sm text-brand-600 font-medium">计算机科学与技术 硕士</p>
+              
+              <p class="text-xs text-gray-400 mt-1">2014.09 - 2016.06</p>
+              
+              
+              <p class="mt-2 text-xs text-gray-600">研究方向：分布式计算，发表SCI论文2篇</p>
+              
+            </div>
+          </div>
+        </div>
+        
+        <div class="dash-card p-5">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-bold text-gray-900">华中科技大学</h3>
+              <p class="text-sm text-brand-600 font-medium">软件工程 学士</p>
+              
+              <p class="text-xs text-gray-400 mt-1">2010.09 - 2014.06</p>
+              
+              
+              <p class="mt-2 text-xs text-gray-600">GPA 3.8/4.0，校级优秀毕业生</p>
+              
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div class="dash-card p-6">
+          <div class="section-header">
+            <div class="section-icon bg-cyan-50 text-cyan-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800">Languages</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 text-sm font-medium border border-cyan-100">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              中文（母语）
+            </span>
+            
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 text-sm font-medium border border-cyan-100">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              英文（流利，CET-6 580）
+            </span>
+            
+          </div>
+        </div>
+        
+
+        
+        <div class="dash-card p-6">
+          <div class="section-header">
+            <div class="section-icon bg-rose-50 text-rose-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            </div>
+            <h2 class="text-lg font-bold text-gray-800">Certifications</h2>
+          </div>
+          <ul class="space-y-2">
+            
+            <li class="flex items-center gap-2 text-sm text-gray-700">
+              <span class="w-6 h-6 rounded-full bg-rose-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              </span>
+              AWS Solutions Architect Professional
+            </li>
+            
+            <li class="flex items-center gap-2 text-sm text-gray-700">
+              <span class="w-6 h-6 rounded-full bg-rose-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              </span>
+              CKA (Certified Kubernetes Administrator)
+            </li>
+            
+            <li class="flex items-center gap-2 text-sm text-gray-700">
+              <span class="w-6 h-6 rounded-full bg-rose-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-rose-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              </span>
+              系统架构设计师（软考高级）
+            </li>
+            
+          </ul>
+        </div>
+        
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-5">
+      <div class="section-header">
+        <div class="section-icon bg-brand-50 text-brand-600">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-800">Career Story</h2>
+      </div>
+
+      <div class="relative">
+        <div class="timeline-line"></div>
+        <div class="space-y-6">
+          
+          <div class="relative pl-12">
+            <div class="timeline-dot "></div>
+            <div class="dash-card p-5">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">2021</span>
+                
+                <span class="text-xs font-medium px-2 py-0.5 rounded
+                  bg-gray-100 text-gray-600
+                  ">
+                  Chapter
+                </span>
+                
+                <h3 class="text-sm font-bold text-gray-900">高级后端工程师的岁月</h3>
+              </div>
+              
+              <p class="text-xs text-gray-400 mb-2">2021.03 - 至今</p>
+              
+              
+              <p class="text-sm text-gray-600 italic mb-2">在字节跳动，张明远担任高级后端工程师。</p>
+              
+              
+              <p class="text-sm text-gray-700 leading-relaxed">主导设计并实现了新一代内容分发系统的核心微服务架构，
+支撑日均10亿+请求量。引入 gRPC + Protobuf 替代原有 REST API，
+系统吞吐量提升40%，P99延迟降低至50ms以下。
+带领5人团队完成服务网格(Service Mesh)的落地实施。
+</p>
+              
+              
+              <div class="mt-3 p-2.5 rounded-lg bg-brand-50/50 border-l-2 border-brand-300">
+                <p class="text-xs text-brand-800 italic">"“我在这段旅程中找到了自己的方向。”"</p>
+              </div>
+              
+              
+              <div class="mt-2">
+                <p class="text-xs text-gray-500 italic leading-relaxed">在这个过程中，张明远熟练掌握了Go, Kubernetes, gRPC, Redis, Kafka等技术。</p>
+              </div>
+              
+              
+              <div class="mt-3 p-2.5 rounded-lg bg-gray-50 border border-gray-100">
+                <p class="text-xs text-gray-600 italic">"每一段经历都是成长的基石。"</p>
+              </div>
+              
+            </div>
+          </div>
+          
+          <div class="relative pl-12">
+            <div class="timeline-dot "></div>
+            <div class="dash-card p-5">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">2018</span>
+                
+                <span class="text-xs font-medium px-2 py-0.5 rounded
+                  bg-gray-100 text-gray-600
+                  ">
+                  Chapter
+                </span>
+                
+                <h3 class="text-sm font-bold text-gray-900">全栈开发工程师的岁月</h3>
+              </div>
+              
+              <p class="text-xs text-gray-400 mb-2">2018.06 - 2021.02</p>
+              
+              
+              <p class="text-sm text-gray-600 italic mb-2">在阿里巴巴，张明远担任全栈开发工程师。</p>
+              
+              
+              <p class="text-sm text-gray-700 leading-relaxed">参与电商平台核心交易链路优化，设计并实现了高并发秒杀系统，
+峰值QPS达到50万。开发运营后台管理系统，提升运营效率30%。
+推动前端技术栈从jQuery迁移到React，组件化率提升至85%。
+</p>
+              
+              
+              <div class="mt-3 p-2.5 rounded-lg bg-brand-50/50 border-l-2 border-brand-300">
+                <p class="text-xs text-brand-800 italic">"“我在这段旅程中找到了自己的方向。”"</p>
+              </div>
+              
+              
+              <div class="mt-2">
+                <p class="text-xs text-gray-500 italic leading-relaxed">在这个过程中，张明远熟练掌握了Java, React, MySQL, Redis, RocketMQ等技术。</p>
+              </div>
+              
+              
+              <div class="mt-3 p-2.5 rounded-lg bg-gray-50 border border-gray-100">
+                <p class="text-xs text-gray-600 italic">"每一段经历都是成长的基石。"</p>
+              </div>
+              
+            </div>
+          </div>
+          
+          <div class="relative pl-12">
+            <div class="timeline-dot turning_point"></div>
+            <div class="dash-card p-5">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">2016</span>
+                
+                <span class="text-xs font-medium px-2 py-0.5 rounded
+                  bg-amber-50 text-amber-700
+                  ">
+                  Turning Point
+                </span>
+                
+                <h3 class="text-sm font-bold text-gray-900">初级开发工程师的岁月</h3>
+              </div>
+              
+              <p class="text-xs text-gray-400 mb-2">2016.07 - 2018.05</p>
+              
+              
+              <p class="text-sm text-gray-600 italic mb-2">在创业公司（智慧物流），张明远担任初级开发工程师。</p>
+              
+              
+              <p class="text-sm text-gray-700 leading-relaxed">作为创始团队成员，从零搭建物流调度平台的后端系统。
+实现路径优化算法，配送效率提升25%。
+独立完成移动端API开发和第三方支付对接。
+</p>
+              
+              
+              <div class="mt-3 p-2.5 rounded-lg bg-brand-50/50 border-l-2 border-brand-300">
+                <p class="text-xs text-brand-800 italic">"“我在这段旅程中找到了自己的方向。”"</p>
+              </div>
+              
+              
+              <div class="mt-2">
+                <p class="text-xs text-gray-500 italic leading-relaxed">在这个过程中，张明远熟练掌握了Python, Django, PostgreSQL, Celery, 高德地图API等技术。</p>
+              </div>
+              
+              
+              <div class="mt-3 p-2.5 rounded-lg bg-gray-50 border border-gray-100">
+                <p class="text-xs text-gray-600 italic">"每一段经历都是成长的基石。"</p>
+              </div>
+              
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </section>
+    
+
+    
+    
+    <section class="animate-in delay-5">
+      
+      <div class="story-quote mb-4">
+        <p class="text-gray-700 leading-relaxed">张明远的故事还在继续，未来充满无限可能。</p>
+      </div>
+      
+      
+      <div class="text-center py-6">
+        <p class="text-lg font-semibold text-brand-800 italic">"每一段经历都是通往未来的阶梯。"</p>
+        <p class="text-sm text-gray-400 mt-2">&mdash; 张明远</p>
+      </div>
+      
+    </section>
+    
+
+  </main>
+
+  
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="border-t border-gray-200 pt-6 text-center">
+      <p class="text-xs text-gray-400">
+        Generated by <span class="font-semibold text-brand-500">Resume Story</span>
+         &middot; Style: dashboard
+      </p>
+    </div>
+  </footer>
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      /* ── Deterministic pseudo-random based on seed ── */
+      function seededRandom(seed) {
+        var x = Math.sin(seed + 1) * 10000;
+        return x - Math.floor(x);
+      }
+
+      /* ── Color palette ── */
+      var brandColors = ['#0c8ae9', '#0157a2', '#36a5f8', '#064a86', '#7cc4fc', '#006dc7', '#0b3e6f', '#b9dffd'];
+
+      /* ══════════════════════════════════════════
+         RADAR CHART — Skills
+         ══════════════════════════════════════════ */
+      (function () {
+        var el = document.getElementById('radarChart');
+        if (!el) return;
+        var chart = echarts.init(el, null, { renderer: 'svg' });
+
+        var skillsRaw = ["Python", "Go", "TypeScript", "Kubernetes", "Docker", "AWS", "PostgreSQL", "Redis", "gRPC", "React", "Vue.js", "Terraform"];
+        var skillLabels = [];
+        var skillValues = [];
+
+        if (skillsRaw && skillsRaw.length > 0) {
+          /* Take up to 8 skills */
+          var count = Math.min(skillsRaw.length, 8);
+          for (var i = 0; i < count; i++) {
+            skillLabels.push(skillsRaw[i]);
+            /* Deterministic value between 60-98 based on position and string length */
+            var seed = (i + 1) * 7 + skillsRaw[i].length * 13;
+            var val = Math.round(60 + seededRandom(seed) * 38);
+            skillValues.push(val);
+          }
+        } else {
+          skillLabels = ['No Data'];
+          skillValues = [0];
+        }
+
+        var option = {
+          tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            borderColor: '#e2e8f0',
+            borderWidth: 1,
+            textStyle: { color: '#334155', fontSize: 12 }
+          },
+          radar: {
+            indicator: skillLabels.map(function (name) {
+              return { name: name, max: 100 };
+            }),
+            shape: 'circle',
+            splitNumber: 4,
+            axisName: {
+              color: '#475569',
+              fontSize: 11,
+              fontWeight: 500
+            },
+            splitLine: {
+              lineStyle: { color: 'rgba(12,138,233,0.08)' }
+            },
+            splitArea: {
+              areaStyle: {
+                color: ['rgba(12,138,233,0.02)', 'rgba(12,138,233,0.04)']
+              }
+            },
+            axisLine: {
+              lineStyle: { color: 'rgba(12,138,233,0.12)' }
+            }
+          },
+          series: [{
+            type: 'radar',
+            data: [{
+              value: skillValues,
+              name: 'Skills',
+              symbol: 'circle',
+              symbolSize: 6,
+              lineStyle: {
+                color: '#0c8ae9',
+                width: 2
+              },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: 'rgba(12,138,233,0.25)' },
+                  { offset: 1, color: 'rgba(12,138,233,0.05)' }
+                ])
+              },
+              itemStyle: {
+                color: '#0c8ae9',
+                borderColor: '#fff',
+                borderWidth: 2
+              }
+            }]
+          }]
+        };
+
+        chart.setOption(option);
+        window.addEventListener('resize', function () { chart.resize(); });
+      })();
+
+      /* ══════════════════════════════════════════
+         TIMELINE CHART — Career Progression
+         ══════════════════════════════════════════ */
+      (function () {
+        var el = document.getElementById('timelineChart');
+        if (!el) return;
+        var chart = echarts.init(el, null, { renderer: 'svg' });
+
+        var experience = [{"company": "\u5b57\u8282\u8df3\u52a8", "highlights": "\u4e3b\u5bfc\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u4e86\u65b0\u4e00\u4ee3\u5185\u5bb9\u5206\u53d1\u7cfb\u7edf\u7684\u6838\u5fc3\u5fae\u670d\u52a1\u67b6\u6784\uff0c\n\u652f\u6491\u65e5\u574710\u4ebf+\u8bf7\u6c42\u91cf\u3002\u5f15\u5165 gRPC + Protobuf \u66ff\u4ee3\u539f\u6709 REST API\uff0c\n\u7cfb\u7edf\u541e\u5410\u91cf\u63d0\u534740%\uff0cP99\u5ef6\u8fdf\u964d\u4f4e\u81f350ms\u4ee5\u4e0b\u3002\n\u5e26\u98865\u4eba\u56e2\u961f\u5b8c\u6210\u670d\u52a1\u7f51\u683c(Service Mesh)\u7684\u843d\u5730\u5b9e\u65bd\u3002\n", "period": "2021.03 - \u81f3\u4eca", "role": "\u9ad8\u7ea7\u540e\u7aef\u5de5\u7a0b\u5e08", "tech_stack": "Go, Kubernetes, gRPC, Redis, Kafka"}, {"company": "\u963f\u91cc\u5df4\u5df4", "highlights": "\u53c2\u4e0e\u7535\u5546\u5e73\u53f0\u6838\u5fc3\u4ea4\u6613\u94fe\u8def\u4f18\u5316\uff0c\u8bbe\u8ba1\u5e76\u5b9e\u73b0\u4e86\u9ad8\u5e76\u53d1\u79d2\u6740\u7cfb\u7edf\uff0c\n\u5cf0\u503cQPS\u8fbe\u523050\u4e07\u3002\u5f00\u53d1\u8fd0\u8425\u540e\u53f0\u7ba1\u7406\u7cfb\u7edf\uff0c\u63d0\u5347\u8fd0\u8425\u6548\u738730%\u3002\n\u63a8\u52a8\u524d\u7aef\u6280\u672f\u6808\u4ecejQuery\u8fc1\u79fb\u5230React\uff0c\u7ec4\u4ef6\u5316\u7387\u63d0\u5347\u81f385%\u3002\n", "period": "2018.06 - 2021.02", "role": "\u5168\u6808\u5f00\u53d1\u5de5\u7a0b\u5e08", "tech_stack": "Java, React, MySQL, Redis, RocketMQ"}, {"company": "\u521b\u4e1a\u516c\u53f8\uff08\u667a\u6167\u7269\u6d41\uff09", "highlights": "\u4f5c\u4e3a\u521b\u59cb\u56e2\u961f\u6210\u5458\uff0c\u4ece\u96f6\u642d\u5efa\u7269\u6d41\u8c03\u5ea6\u5e73\u53f0\u7684\u540e\u7aef\u7cfb\u7edf\u3002\n\u5b9e\u73b0\u8def\u5f84\u4f18\u5316\u7b97\u6cd5\uff0c\u914d\u9001\u6548\u7387\u63d0\u534725%\u3002\n\u72ec\u7acb\u5b8c\u6210\u79fb\u52a8\u7aefAPI\u5f00\u53d1\u548c\u7b2c\u4e09\u65b9\u652f\u4ed8\u5bf9\u63a5\u3002\n", "period": "2016.07 - 2018.05", "role": "\u521d\u7ea7\u5f00\u53d1\u5de5\u7a0b\u5e08", "tech_stack": "Python, Django, PostgreSQL, Celery, \u9ad8\u5fb7\u5730\u56feAPI"}];
+        var categories = [];
+        var dataPoints = [];
+
+        if (experience && experience.length > 0) {
+          for (var i = 0; i < experience.length; i++) {
+            var exp = experience[i];
+            categories.push(exp.company || ('Company ' + (i + 1)));
+
+            /* Parse start year from period */
+            var startYear = 2020;
+            var endYear = 2025;
+            if (exp.period) {
+              var parts = exp.period.split(/[-–]/);
+              if (parts.length >= 1) {
+                var s = parts[0].trim();
+                var match = s.match(/(\d{4})/);
+                if (match) startYear = parseInt(match[1]);
+              }
+              if (parts.length >= 2) {
+                var e = parts[parts.length - 1].trim();
+                if (/resent|至今|现在/i.test(e)) {
+                  endYear = 2025;
+                } else {
+                  var match2 = e.match(/(\d{4})/);
+                  if (match2) endYear = parseInt(match2[1]);
+                }
+              }
+            }
+            var duration = Math.max(endYear - startYear, 1);
+
+            dataPoints.push({
+              value: [i, startYear, endYear, duration],
+              itemStyle: {
+                color: brandColors[i % brandColors.length]
+              }
+            });
+          }
+        }
+
+        var option = {
+          tooltip: {
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            borderColor: '#e2e8f0',
+            borderWidth: 1,
+            textStyle: { color: '#334155', fontSize: 12 },
+            formatter: function (params) {
+              var d = params.data;
+              if (!d || !d.value) return '';
+              var idx = d.value[0];
+              var start = d.value[1];
+              var end = d.value[2];
+              var dur = d.value[3];
+              var name = categories[idx] || '';
+              return '<strong>' + name + '</strong><br/>' +
+                     start + ' &ndash; ' + end + '<br/>' +
+                     'Duration: ' + dur + ' year' + (dur > 1 ? 's' : '');
+            }
+          },
+          grid: {
+            left: '3%',
+            right: '6%',
+            top: '8%',
+            bottom: '8%',
+            containLabel: true
+          },
+          xAxis: {
+            type: 'value',
+            name: 'Year',
+            nameTextStyle: { color: '#94a3b8', fontSize: 11 },
+            axisLabel: {
+              color: '#64748b',
+              fontSize: 11,
+              formatter: function (v) { return Math.round(v); }
+            },
+            axisLine: { lineStyle: { color: '#e2e8f0' } },
+            splitLine: { lineStyle: { color: 'rgba(12,138,233,0.06)' } }
+          },
+          yAxis: {
+            type: 'category',
+            data: categories,
+            axisLabel: {
+              color: '#475569',
+              fontSize: 11,
+              fontWeight: 500,
+              width: 120,
+              overflow: 'truncate'
+            },
+            axisLine: { show: false },
+            axisTick: { show: false },
+            splitLine: { show: false }
+          },
+          series: [{
+            type: 'custom',
+            renderItem: function (params, api) {
+              var catIdx = api.value(0);
+              var start = api.coord([api.value(1), catIdx]);
+              var end = api.coord([api.value(2), catIdx]);
+              var height = api.size([0, 1])[1] * 0.5;
+
+              var rectShape = echarts.graphic.clipRectByRect({
+                x: start[0],
+                y: start[1] - height / 2,
+                width: end[0] - start[0],
+                height: height
+              }, {
+                x: params.coordSys.x,
+                y: params.coordSys.y,
+                width: params.coordSys.width,
+                height: params.coordSys.height
+              });
+
+              return rectShape && {
+                type: 'rect',
+                transition: ['shape'],
+                shape: rectShape,
+                style: api.style({
+                  fill: api.visual('color'),
+                  opacity: 0.85
+                }),
+                emphasis: {
+                  style: { opacity: 1 }
+                }
+              };
+            },
+            encode: { x: [1, 2], y: 0 },
+            data: dataPoints,
+            itemStyle: {
+              borderRadius: 4
+            }
+          }]
+        };
+
+        chart.setOption(option);
+        window.addEventListener('resize', function () { chart.resize(); });
+      })();
+
+    });
+  </script>
+
+</body>
+</html>
